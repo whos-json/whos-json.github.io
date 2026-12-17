@@ -154,6 +154,11 @@
     background: linear-gradient(#fff, #ddd); }
   .find p { margin: 4px 0; }
   .count { color: #666; }
+  /* Contact page: an Apple-style info box under the header */
+  .cbox { margin-top: 26px; border: 1px solid #bbb; }
+  .cbox .news { margin: 0; border: 0; border-bottom: 1px solid #bbb; }
+  .cbox dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 14px; margin: 0; padding: 14px 16px; font-size: 12px; }
+  .cbox dt { font-weight: bold; color: #444; } .cbox dd { margin: 0; }
   /* 90s footer furniture */
   /* Footer, laid out like apple.com c. 1999: search, link row, then small grey fine print */
   .find label { align-self: center; color: #444; }
@@ -259,7 +264,7 @@
 <body>
 <div class="page">
   <nav class="tabs" aria-label="Sections">
-    <a class="on" id="tab-home" href="#">Home</a><a id="tab-proj" href="#projects">Projects</a><a id="gh-tab" href="#">GitHub</a><a href="mailto:jfan2807@gmail.com">Contact</a>
+    <a class="on" id="tab-home" href="#">Home</a><a id="tab-proj" href="#projects">Projects</a><a id="gh-tab" href="#">GitHub</a><a id="tab-contact" href="#contact">Contact</a>
   </nav>
   <div class="sub" id="langs" aria-label="Languages"></div>
 
@@ -288,6 +293,29 @@
 
   <div id="detail" hidden></div>
 
+  <div id="contact" hidden>
+    <p class="crumbs"><a href="#">Home</a> ▸ Contact</p>
+    <div class="hero phero">
+      <div>
+        <h1 class="name">Say hello.</h1>
+        <div class="tag"><span class="a">Questions about a project, an idea to build together, or just a hello: drop me an email and I'll get back to you.</span></div>
+        <div class="acts">
+          <a href="mailto:jfan2807@gmail.com">Send an email</a>
+          <a class="gh-link" href="#">GitHub profile</a>
+        </div>
+      </div>
+      <div class="mac"><img class="photo" src="assets/computer.png" alt=""><pre class="screen" aria-hidden="true"><span class="ln"><em>&gt;</em> mail justin</span><span class="ln">To: jfan2807@gmail.com</span><span class="ln">Subject: Hello!</span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre></div>
+    </div>
+    <div class="cbox">
+      <div class="news"><b>Get in touch</b><span></span></div>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:jfan2807@gmail.com">jfan2807@gmail.com</a></dd>
+        <dt>GitHub</dt><dd><a class="gh-link" href="#"></a></dd>
+        <dt>Projects</dt><dd><a href="#projects">Browse everything I've built</a></dd>
+      </dl>
+    </div>
+  </div>
+
   <div class="find">
     <form onsubmit="event.preventDefault()" role="search">
       <label for="q">Search projects:</label>
@@ -295,7 +323,7 @@
       <button type="submit">Search</button>
     </form>
     <p><span class="count" id="count" aria-live="polite"></span></p>
-    <p class="flinks"><a href="#">Home</a> | <a href="#projects">Projects</a> | <a id="gh-foot" href="#">GitHub</a> | <a href="mailto:jfan2807@gmail.com">Contact Me</a></p>
+    <p class="flinks"><a href="#">Home</a> | <a href="#projects">Projects</a> | <a id="gh-foot" href="#">GitHub</a> | <a href="#contact">Contact Me</a></p>
     <p class="odo">You are visitor no. <span id="odometer">000000</span><span class="sep">·</span><span id="updated"></span></p>
     <p class="fine">Copyright © <span id="year"></span> <span id="owner">justin</span>. All rights reserved.<br>
       Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
@@ -317,6 +345,7 @@
   const CANDY = ["#d81b7a", "#f08a12", "#5a2fd6"];
 
   for (const id of ["gh-tab", "gh-foot"]) $(id).href = "https://github.com/" + USER;
+  document.querySelectorAll(".gh-link").forEach(a => { a.href = "https://github.com/" + USER; if (!a.textContent) a.textContent = "github.com/" + USER; });
   $("year").textContent = new Date().getFullYear();
   $("stamp").textContent = new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
@@ -602,10 +631,11 @@
   }
 
   function route() {
-    const m = location.hash.match(/^#\/p\/(.+)$/);
-    $("home").hidden = !!m; $("detail").hidden = !m;
-    $("tab-home").classList.toggle("on", !m); $("tab-proj").classList.toggle("on", !!m);
-    if (m) { scrollTo(0, 0); showRepo(decodeURIComponent(m[1])); }
+    const m = location.hash.match(/^#\/p\/(.+)$/), contact = location.hash === "#contact";
+    $("home").hidden = !!m || contact; $("detail").hidden = !m; $("contact").hidden = !contact;
+    $("tab-home").classList.toggle("on", !m && !contact); $("tab-proj").classList.toggle("on", !!m); $("tab-contact").classList.toggle("on", contact);
+    if (contact) { scrollTo(0, 0); document.title = `Contact · ${NAME}`; typeScreen($("contact").querySelector(".screen")); }
+    else if (m) { scrollTo(0, 0); showRepo(decodeURIComponent(m[1])); }
     else { document.title = NAME; const t = location.hash && document.getElementById(location.hash.slice(1)); t ? t.scrollIntoView() : scrollTo(0, 0); }
   }
   // Netscape-style status bar: walks through dial-up messages, then fades once the projects are in

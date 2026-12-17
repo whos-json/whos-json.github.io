@@ -8,9 +8,9 @@
 <title>Justin</title>
 <style>
   :root {
-    /* Apple Garamond look: EB Garamond, tightened; Lucida Grande on Mac, Lucida Sans Unicode on Windows */
+    /* Apple Garamond look: EB Garamond, tightened */
     --serif: "Apple Garamond", "EB Garamond", Garamond, "Times New Roman", serif;
-    --ui: "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+    --ui: "Lucida Grande", Geneva, Verdana, Arial, sans-serif; /* Apple's own stack c. 2000: Windows visitors got Verdana */
   }
   * { box-sizing: border-box; }
   /* Retro cursors: pixel arrow, pointing hand on links */
@@ -72,7 +72,7 @@
   @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
   .stamp { text-align: right; font-size: 11px; color: #666; margin: 18px 0 4px; }
 
-  .about { margin: 20px 8px 0; font: 13px/1.6 var(--ui); color: #444; max-width: 46em; }
+  .about { margin: 20px 8px 0; font: 12px/1.65 var(--ui); color: #444; max-width: 46em; }
   /* Hot news bar */
   .news { display: flex; border: 1px solid #555; font-weight: bold; font-size: 12px; }
   .news b { background: #9b9a6c; color: #fff; padding: 3px 12px; white-space: nowrap; }
@@ -88,6 +88,11 @@
   .promo .big { font: 36px/1 var(--serif); color: var(--c); }
   .promo .t { font: 20px/1.1 var(--serif); overflow-wrap: anywhere; }
   .promo .when { font-size: 11px; color: #888; }
+  /* Project stats: same layout in every column, no fixed height */
+  .stats .promo { min-height: 0; justify-content: flex-start; padding: 6px 14px 4px; }
+  .stats .promo .t { font-size: 17px; color: #444; }
+  .stats .promo:hover .t { text-decoration: none; }
+  .stats .langbar { margin: 8px 0 4px; } .stats .langkey { text-align: center; }
   .promo .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font-size: 10px; color: #555; min-height: 14px; }
   .promo .langs span { white-space: nowrap; }
   .promo p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -124,10 +129,13 @@
   /* Project page */
   .crumbs { font-size: 11px; margin: 14px 0 0 8px; color: #666; }
   .crumbs a { color: #036; text-decoration: none; } .crumbs a:hover { text-decoration: underline; }
-  .phero { margin-top: 16px; }
-  .phero .name { font-size: clamp(40px, 9vw, 64px); }
-  .phero .tag .a { font-size: 26px; line-height: 1.1; }
-  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0 8px; }
+  /* Project header: name, readable description and buttons, centred against the computer */
+  .phero { margin-top: 20px; align-items: center; grid-template-columns: 1fr 40%; gap: 28px; }
+  .phero .name { font-size: clamp(38px, 8vw, 58px); margin-bottom: 14px; }
+  .phero .tag { padding: 0 0 0 8px; }
+  .phero .tag .a { font: 12px/1.65 var(--ui); color: #444; letter-spacing: 0; max-width: 40em; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 0 8px; }
+  .phero .acts { margin-top: 18px; }
   .acts a { font-size: 12px; color: #000; text-decoration: none; padding: 2px 14px; border: 1px solid #999; border-radius: 3px;
     background: linear-gradient(#fff, #ddd); }
   .acts a:hover { background: linear-gradient(#fff, #eee); }
@@ -143,14 +151,23 @@
   .commits { list-style: none; margin: 0; padding: 0; font-size: 12px; }
   .commits li { padding: 4px 0; border-bottom: 1px dotted #ccc; display: flex; justify-content: space-between; gap: 10px; }
   .commits li:last-child { border-bottom: 0; } .commits time { color: #666; white-space: nowrap; font-size: 11px; }
-  .readme { font-size: 13px; overflow-wrap: anywhere; }
-  .readme h1, .readme h2, .readme h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; margin: 14px 0 4px; }
-  .readme h1 { font-size: 30px; } .readme h2 { font-size: 24px; } .readme h3 { font-size: 19px; }
-  .readme img { max-width: 100%; }
-  .readme pre { background: #f4f4f4; border: 1px solid #ccc; padding: 8px; overflow: auto; font-size: 12px; }
-  .readme code { font-family: Monaco, "Courier New", monospace; font-size: 12px; }
-  .readme table { border-collapse: collapse; } .readme td, .readme th { border: 1px solid #ccc; padding: 2px 6px; }
-  .readme blockquote { margin: 0; padding-left: 10px; border-left: 3px solid #ccc; color: #555; }
+  /* README restyled like a 1999 product page: small grey copy, serif heads with a hairline, quiet tables */
+  .readme { font: 12px/1.65 var(--ui); color: #333; overflow-wrap: anywhere; }
+  .readme p, .readme ul, .readme ol { margin: 0 0 10px; }
+  .readme h1, .readme h2, .readme h3, .readme h4 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; color: #000; margin: 18px 0 6px; }
+  .readme h1 { font-size: 28px; } .readme h2 { font-size: 22px; padding-bottom: 3px; border-bottom: 1px solid #ccc; } .readme h3 { font-size: 17px; } .readme h4 { font-size: 15px; }
+  .readme .anchor, .readme a.anchor, .readme .octicon, .readme .markdown-heading > a { display: none; } /* GitHub's heading link icons */
+  .readme .markdown-heading { display: block; }
+  .readme strong { color: #000; }
+  .readme img { max-width: 100%; border: 1px solid #ccc; }
+  .readme pre { background: #f4f4f4; border: 1px solid #ccc; padding: 8px 10px; overflow: auto; }
+  .readme code { font: 11px/1.5 Monaco, "Courier New", monospace; }
+  .readme :not(pre) > code { background: #f0f0f0; padding: 0 3px; }
+  .readme table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 11px; }
+  .readme th { text-align: left; font-weight: bold; background: linear-gradient(#f8f8f8, #e2e2e2); border: 1px solid #bbb; padding: 3px 8px; }
+  .readme td { border: 1px solid #ddd; padding: 4px 8px; vertical-align: top; }
+  .readme blockquote { margin: 0 0 10px; padding-left: 10px; border-left: 3px solid #ccc; color: #666; }
+  .readme hr { border: 0; border-top: 1px solid #ccc; }
 
   /* Previews: quiet 16:10 frames */
   .shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top;
@@ -161,9 +178,8 @@
   .screen { animation: crt-on .7s ease-out both; transform-origin: center; }
   @keyframes crt-on { 0% { transform: scale(1, .004); filter: brightness(4); } 45% { transform: scale(1, .004); filter: brightness(4); }
     70% { transform: scale(1, 1.03); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
-  /* Typewriter: each line is revealed left to right in character-sized steps (timings set by typeScreen) */
-  .ln { display: block; width: max-content; max-width: 100%; }
-  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  /* Terminal lines (typed out by typeScreen) */
+  .ln { display: block; }
   .shot { clip-path: inset(0 0 100% 0); }
   .shot.in { animation: dialup 1.4s steps(7) forwards; }
   @keyframes dialup { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
@@ -350,24 +366,24 @@
           <div>
             <h1 class="name">${esc(r.name)}</h1>
             <div class="tag"><span class="a">${esc(r.description) || "A project."}</span></div>
+            <div class="acts">
+              <a href="${esc(r.html_url)}">View on GitHub</a>
+              ${r.homepage ? `<a href="${esc(r.homepage)}">Live demo</a>` : ""}
+              <a href="${esc(r.html_url)}/archive/refs/heads/${esc(r.default_branch)}.zip">Download .zip</a>
+            </div>
           </div>
           <div class="mac" style="--c:${c}" aria-hidden="true">
             <img class="photo" src="assets/computer.png" alt=""><pre class="screen">${[`git clone ${r.clone_url}`, `cd ${r.name}`, ...runSteps(files)]
               .map(c => `<span class="ln"><em>&gt;</em> ${esc(c)}</span>`).join("")}<span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
           </div>
         </div>
-        <div class="acts">
-          <a href="${esc(r.html_url)}">View on GitHub</a>
-          ${r.homepage ? `<a href="${esc(r.homepage)}">Live demo</a>` : ""}
-          <a href="${esc(r.html_url)}/archive/refs/heads/${esc(r.default_branch)}.zip">Download .zip</a>
-        </div>
         <img class="shot big-shot" alt="Preview of ${esc(r.name)}" data-repo="${esc(r.name)}">
         <div class="stamp">${(await snapshot).commitCounts?.[r.name] ? `${(await snapshot).commitCounts[r.name].toLocaleString()} commits · ` : ""}Last updated ${ago(r.pushed_at)} · <span id="p-views">…</span> views</div>
         <div class="news"><b>Latest Change</b><a href="${esc(latest?.html_url || r.html_url)}">${esc(latest ? latest.commit.message.split("\n")[0] : "No commits yet")}</a></div>
-        <div class="promos">
+        <div class="promos stats">
           <div class="promo" style="--c:${CANDY[0]}"><span class="big">${new Date(r.created_at).getFullYear()}</span><span class="t">Started</span></div>
           <div class="promo" style="--c:${CANDY[1]}"><span class="big">${ago(r.pushed_at).replace(" ago", "")}</span><span class="t">Since last update</span></div>
-          <div class="promo" style="--c:${CANDY[2]}"><span class="t">Languages</span>
+          <div class="promo" style="--c:${CANDY[2]}"><span class="big">${Object.keys(langs).length || "–"}</span><span class="t">Language${Object.keys(langs).length === 1 ? "" : "s"}</span>
             ${total ? `<div class="langbar" role="img" aria-label="Language breakdown">${Object.entries(langs).map(([l, n]) =>
               `<i style="width:${n / total * 100}%;background:${LANG[l] || "#888"}"></i>`).join("")}</div>
             <div class="langkey">${Object.entries(langs).slice(0, 4).map(([l, n]) =>
@@ -421,16 +437,32 @@
     return out;
   }
 
-  // Type commands character by character; their output appears in one go, like a real terminal
-  function typeScreen(screen) {
-    let t = 0.9; // after the CRT has warmed up
-    screen.querySelectorAll(".ln").forEach(ln => {
-      const isCmd = ln.firstElementChild?.tagName === "EM" && ln.textContent.startsWith(">");
-      const n = Math.max(1, ln.textContent.length);
-      const dur = isCmd && ln.textContent.trim().length > 1 ? n * 0.055 : 0.01;
-      ln.style.animation = `type ${dur}s steps(${isCmd ? n : 1}) ${t}s backwards`;
-      t += dur + (isCmd ? 0.25 : 0.12);
-    });
+  // Type commands like a person typing quickly: uneven keystrokes, the odd hesitation, a beat before Enter.
+  // Output lines appear in one go, like a real terminal.
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+  async function typeScreen(screen) {
+    if (!screen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lines = [...screen.querySelectorAll(".ln")];
+    lines.forEach(l => l.style.visibility = "hidden");
+    await sleep(900); // CRT warm-up
+    for (const ln of lines) {
+      if (!screen.isConnected) return; // visitor navigated away
+      const prompt = ln.firstElementChild?.tagName === "EM" && ln.textContent.startsWith(">");
+      const text = prompt ? ln.textContent.slice(1).trim() : "";
+      ln.style.visibility = "";
+      if (prompt && text && !ln.querySelector(".cur")) {
+        ln.innerHTML = "<em>&gt;</em> ";
+        const typed = document.createTextNode(""), cur = document.createElement("span");
+        cur.className = "cur"; ln.append(typed, cur);
+        for (const ch of text) {
+          typed.data += ch;
+          await sleep((ch === " " ? 45 : 15) + Math.random() * 45 + (Math.random() < 0.04 ? 160 : 0));
+        }
+        await sleep(200); // beat before Enter
+        cur.remove();
+      }
+      await sleep(prompt ? 120 : 70);
+    }
   }
   typeScreen(document.querySelector("#home .screen"));
 

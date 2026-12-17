@@ -28,6 +28,14 @@ for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
     save(base + name + "/contents"),
   ]);
 }
+// Commit totals: ask for one commit per page; the "last" page number in the Link header is the total
+out.commitCounts = {};
+for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
+  const r = await fetch(`${API}/repos/${USER}/${name}/commits?per_page=1`, { headers: { ...headers, Accept: "application/vnd.github+json" } });
+  if (!r.ok) { out.commitCounts[name] = 0; continue; } // 409 = empty repo
+  const last = (r.headers.get("link") || "").match(/[?&]page=(\d+)>; rel="last"/);
+  out.commitCounts[name] = last ? +last[1] : (await r.json()).length;
+}
 out.savedAt = new Date().toISOString();
 writeFileSync("data.json", JSON.stringify(out));
 console.log(`data.json: ${Object.keys(out).length - 1} responses for ${repos.length} repos`);

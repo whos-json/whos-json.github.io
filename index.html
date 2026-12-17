@@ -13,6 +13,19 @@
     --ui: "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
   }
   * { box-sizing: border-box; }
+  /* Retro cursors: pixel arrow, pointing hand on links */
+  html, body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='19' shape-rendering='crispEdges'%3E%3Cpath d='M.5.5v15l4-4 3 6.5 2-1-3-6h5z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 0 0, auto; }
+  a, button, select, label, [data-lang] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='19' shape-rendering='crispEdges'%3E%3Cpath d='M5.5.5h2v7h1v-2h2v2h1v-1h2v2h1v-1h2v6l-2 4h-7l-4-5v-3h2v2z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 6 0, pointer; }
+  input[type=search] { cursor: text; }
+  /* Platinum-style scrollbar */
+  html { scrollbar-color: #9a9a9a #dcdcdc; }
+  ::-webkit-scrollbar { width: 16px; height: 16px; }
+  ::-webkit-scrollbar-track { background: repeating-linear-gradient(45deg, #d4d4d4 0 2px, #e2e2e2 2px 4px); border-left: 1px solid #999; }
+  ::-webkit-scrollbar-thumb { border: 1px solid #555; border-radius: 0;
+    background: repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.18) 3px 4px, rgba(255,255,255,.7) 4px 5px) center / 8px 30px no-repeat,
+      linear-gradient(90deg, #f0f0f0, #c4c4c4); box-shadow: inset 1px 1px #fff, inset -1px -1px #8a8a8a; }
+  ::-webkit-scrollbar-button:single-button { height: 16px; background: linear-gradient(#f2f2f2, #c8c8c8); border: 1px solid #777; }
+  ::-webkit-scrollbar-corner { background: #dcdcdc; }
   body { margin: 0; background: #fff; color: #000; font: 13px/1.4 var(--ui); }
   a { color: #0000cc; } a:visited { color: #551a8b; }
   a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid #6af; outline-offset: 1px; }
@@ -27,7 +40,7 @@
   .sub { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 2px 8px; padding: 3px 6px; font-size: 11px;
     background: linear-gradient(#f8f8f8, #e0e0e0); border-bottom: 1px solid #aaa; min-height: 21px; }
   .sub b { font-weight: normal; color: #666; } .sub a + a::before { content: "|"; color: #999; margin-right: 8px; }
-  .sub a { color: #000; text-decoration: none; } .sub a:hover { text-decoration: underline; }
+  .sub a.on { color: #0000cc; } .sub a { color: #000; text-decoration: none; } .sub a:hover { text-decoration: underline; }
 
   /* Hero: wordmark and tagline on the left, translucent computer on the right */
   .hero { display: grid; grid-template-columns: 1fr 42%; gap: 16px; align-items: end; margin-top: 30px; }
@@ -38,31 +51,26 @@
   .tag span { display: block; line-height: 1.02; }
   .tag .a { font-size: 40px; color: #8a8a8a; letter-spacing: -0.03em; } .tag .b { font-size: 34px; letter-spacing: -0.035em; }
 
-  /* The computer: candy shell, dark screen with code, little foot */
-  .mac { --c: #1aa6c4; }
-  .shell { aspect-ratio: 1.08; padding: 12% 13% 20%; border-radius: 26% 26% 22% 22% / 30% 30% 22% 22%; position: relative;
-    background: radial-gradient(ellipse at 28% 18%, rgba(255,255,255,.85), transparent 32%),
-      linear-gradient(175deg, color-mix(in srgb, var(--c) 80%, transparent), color-mix(in srgb, var(--c) 35%, #fff));
-    box-shadow: inset -10px -14px 26px rgba(0,0,0,.22), inset 8px 8px 18px rgba(255,255,255,.6), 0 18px 18px -14px rgba(0,0,0,.4); }
-  .shell::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 7%; height: 4%; border-radius: 4px;
-    background: rgba(255,255,255,.55); }
-  .screen { height: 100%; margin: 0; padding: 8% 9%; border-radius: 9% / 12%; overflow: hidden;
+  /* The computer screen */
+  /* Real photo of a 1998 all-in-one (Wikimedia Commons, CC BY-SA 3.0) with the live terminal laid over its glass */
+  .mac { position: relative; }
+  .photo { display: block; width: 100%; height: auto; position: relative; z-index: 1; pointer-events: none; }
+  /* The glass is cut out of the photo, so the terminal sits behind it: exact fit, real reflections on top */
+  .screen { position: absolute; z-index: 0; left: 14.9%; top: 14.8%; width: 70.1%; height: 53%; box-sizing: border-box; margin: 0; padding: 7% 8%; border-radius: 0; overflow: hidden;
     /* Same colours, but a 1999 CRT: faint scanlines, phosphor glow, chunky bitmap font */
     background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.28) 2px 3px),
-      radial-gradient(ellipse at 50% 40%, #1b2430, #0a0d12); border: 3px solid rgba(255,255,255,.55);
+      radial-gradient(ellipse at 50% 40%, #1b2430, #0a0d12); border: 0;
     box-shadow: inset 0 0 16px rgba(0,0,0,.9);
-    font: clamp(11px, 2.2vw, 15px)/1.25 VT323, "Lucida Console", "Courier New", monospace; color: #8ff0a4; white-space: pre-wrap;
+    font: clamp(9px, 1.9vw, 13px)/1.2 VT323, "Lucida Console", "Courier New", monospace; color: #8ff0a4; white-space: pre-wrap;
     text-shadow: 0 0 3px rgba(143,240,164,.75), 0 0 8px rgba(143,240,164,.3); }
   .screen em { text-shadow: 0 0 3px rgba(255,255,255,.7); }
   .screen em { font-style: normal; color: #fff; } .screen u { text-decoration: none; color: #7fb4ff; }
   .cur { display: inline-block; width: .6em; height: 1em; background: #8ff0a4; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .foot { width: 44%; height: 14px; margin: -4px auto 0; border-radius: 0 0 50% 50%;
-    background: linear-gradient(rgba(255,255,255,.95), rgba(195,200,212,.85)); box-shadow: 0 6px 8px -6px rgba(0,0,0,.4); }
   @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
   .stamp { text-align: right; font-size: 11px; color: #666; margin: 18px 0 4px; }
 
-  .about { margin: 22px 8px 0; font: 17px/1.45 var(--serif); color: #333; max-width: 34em; }
+  .about { margin: 20px 8px 0; font: 13px/1.6 var(--ui); color: #444; max-width: 46em; }
   /* Hot news bar */
   .news { display: flex; border: 1px solid #555; font-weight: bold; font-size: 12px; }
   .news b { background: #9b9a6c; color: #fff; padding: 3px 12px; white-space: nowrap; }
@@ -78,6 +86,8 @@
   .promo .big { font: 36px/1 var(--serif); color: var(--c); }
   .promo .t { font: 20px/1.1 var(--serif); overflow-wrap: anywhere; }
   .promo .when { font-size: 11px; color: #888; }
+  .promo .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font-size: 10px; color: #555; min-height: 14px; }
+  .promo .langs span { white-space: nowrap; }
   .promo p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .promo p { margin: 0; font-size: 11px; color: #444; flex: 1; }
   .promo .go { font-size: 11px; color: #0000cc; text-decoration: underline; }
@@ -100,7 +110,7 @@
   .find button { font: 12px var(--ui); padding: 1px 14px; border: 1px solid #999; border-radius: 3px;
     background: linear-gradient(#fff, #ddd); }
   .find p { margin: 4px 0; }
-  .count { color: #666; }
+  .count { color: #666; } .credit { color: #888; font-size: 10px; } .credit a { color: #888; }
 
   /* Project page */
   .crumbs { font-size: 11px; margin: 14px 0 0 8px; color: #666; }
@@ -133,6 +143,31 @@
   .readme table { border-collapse: collapse; } .readme td, .readme th { border: 1px solid #ccc; padding: 2px 6px; }
   .readme blockquote { margin: 0; padding-left: 10px; border-left: 3px solid #ccc; color: #555; }
 
+  /* Previews: quiet 16:10 frames */
+  .shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top;
+    border: 1px solid #c8c8c8; background: #f2f2f2; margin-bottom: 6px; }
+  .big-shot { margin: 14px 0 4px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+
+  /* 90s motion, kept tasteful */
+  .screen { animation: crt-on .7s ease-out both; transform-origin: center; }
+  @keyframes crt-on { 0% { transform: scale(1, .004); filter: brightness(4); } 45% { transform: scale(1, .004); filter: brightness(4); }
+    70% { transform: scale(1, 1.03); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
+  .ln { display: block; animation: type-in .01s backwards; }
+  .ln:nth-child(1) { animation-delay: .8s; } .ln:nth-child(2) { animation-delay: 1.15s; } .ln:nth-child(3) { animation-delay: 1.45s; }
+  .ln:nth-child(4) { animation-delay: 1.75s; } .ln:nth-child(5) { animation-delay: 2.05s; } .ln:nth-child(6) { animation-delay: 2.35s; }
+  @keyframes type-in { from { opacity: 0; } to { opacity: 0; } }
+  .shot { clip-path: inset(0 0 100% 0); }
+  .shot.in { animation: dialup 1.4s steps(7) forwards; }
+  @keyframes dialup { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  .status { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 3px 10px;
+    font: 11px var(--ui); background: linear-gradient(#eee, #d6d6d6); border-top: 1px solid #999; transition: opacity .6s .9s; z-index: 5; }
+  .status .bar { width: 120px; height: 9px; border: 1px solid #777; background: #fff; }
+  .status .bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #003399 0 6px, transparent 6px 8px);
+    transition: width .35s steps(4); }
+  .status.done { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .screen, .ln, .shot.in { animation: none; } .shot { clip-path: none; } .status { display: none; } }
+
   @media (max-width: 520px) {
     .files { columns: 1; } .hero { grid-template-columns: 1fr; } .mac { width: 70%; margin: 0 auto; order: -1; }
     .tag .a { font-size: 30px; } .tag .b { font-size: 26px; }
@@ -155,13 +190,7 @@
       <div class="tag"><span class="a">Projects.</span><span class="b">Mostly working.</span></div>
     </div>
     <div class="mac" aria-hidden="true">
-      <div class="shell"><pre class="screen"><em>&gt;</em> stats --live
-projects ... <em id="s-repos">…</em>
-visitors ... <em id="s-hits">…</em>
-last push .. <em id="s-push">…</em>
-since ...... <em id="s-since">…</em>
-<em>&gt;</em> <span class="cur"></span></pre></div>
-      <div class="foot"></div>
+      <img class="photo" src="assets/computer.png" alt=""><pre class="screen"><span class="ln"><em>&gt;</em> stats --live</span><span class="ln">projects ... <em id="s-repos">…</em></span><span class="ln">visitors ... <em id="s-hits">…</em></span><span class="ln">last push .. <em id="s-push">…</em></span><span class="ln">since ...... <em id="s-since">…</em></span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
     </div>
   </div>
 
@@ -185,9 +214,12 @@ since ...... <em id="s-since">…</em>
     </form>
     <p><span class="count" id="count" aria-live="polite"></span></p>
     <p><a id="gh-foot" href="#">GitHub</a> | <a href="mailto:you@example.com">Contact Me</a></p>
+    <p class="credit">Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>
     <p>Copyright © <span id="year"></span> <span id="owner">Your Name</span>. All rights reserved.</p>
   </div>
 </div>
+
+<div class="status" id="status" aria-hidden="true"><span id="status-text">Connecting to github.com…</span><span class="bar"><i id="status-bar"></i></span></div>
 
 <script>
   // EDIT THIS: your GitHub username
@@ -234,17 +266,18 @@ since ...... <em id="s-since">…</em>
   function render() {
     const q = $("q").value.trim().toLowerCase();
     const list = repos.filter(r => !q || r.name.toLowerCase().includes(q) || (r.language || "").toLowerCase().includes(q));
+    $("langs").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.lang.toLowerCase() === q));
     $("count").textContent = q ? `${list.length} project${list.length === 1 ? "" : "s"} match "${$("q").value.trim()}"` : "";
     $("repos").innerHTML = list.length ? list.map(r => `
       <div class="repo">
-        <h3><a href="${page(r.name)}">${esc(r.name)}</a>${Date.parse(r.pushed_at) > monthAgo ? '<span class="new">New!</span>' : ""}</h3>
+        <h3><a href="${page(r.name)}">${esc(r.name)}</a></h3>
         <div class="meta">${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)}<br>` : ""}${ago(r.pushed_at)}
           ${r.homepage ? `<br><a href="${esc(r.homepage)}">Live demo</a>` : ""}</div>
         <p>${esc(r.description) || "<i>No description yet.</i>"}</p>
       </div>`).join("") : "<p>No matching projects.</p>";
   }
   $("q").oninput = render;
-  $("langs").onclick = e => { const l = e.target.dataset.lang; if (l) { $("q").value = l; render(); } };
+  $("langs").onclick = e => { const l = e.target.dataset.lang; if (l != null) { $("q").value = l; render(); } };
 
   // Visit counts: Abacus, a free no-signup counter (abacus.jasoncameron.dev).
   // shortcut: counters expire if a key gets no hits for months, and anyone can bump them; fine for a hobby page
@@ -306,10 +339,8 @@ since ...... <em id="s-since">…</em>
             <div class="tag"><span class="a">${esc(r.description) || "A project."}</span></div>
           </div>
           <div class="mac" style="--c:${c}" aria-hidden="true">
-            <div class="shell"><pre class="screen">${[`git clone ${r.clone_url}`, `cd ${r.name}`, ...runSteps(files)]
-              .map(c => `<em>&gt;</em> ${esc(c)}`).join("\n")}
-<em>&gt;</em> <span class="cur"></span></pre></div>
-            <div class="foot"></div>
+            <img class="photo" src="assets/computer.png" alt=""><pre class="screen">${[`git clone ${r.clone_url}`, `cd ${r.name}`, ...runSteps(files)]
+              .map(c => `<span class="ln"><em>&gt;</em> ${esc(c)}</span>`).join("")}<span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
           </div>
         </div>
         <div class="acts">
@@ -317,7 +348,8 @@ since ...... <em id="s-since">…</em>
           ${r.homepage ? `<a href="${esc(r.homepage)}">Live demo</a>` : ""}
           <a href="${esc(r.html_url)}/archive/refs/heads/${esc(r.default_branch)}.zip">Download .zip</a>
         </div>
-        <div class="stamp">Last updated ${ago(r.pushed_at)} · <span id="p-views">…</span> views</div>
+        <img class="shot big-shot" alt="Preview of ${esc(r.name)}" data-repo="${esc(r.name)}">
+        <div class="stamp">${(await snapshot).commitCounts?.[r.name] ? `${(await snapshot).commitCounts[r.name].toLocaleString()} commits · ` : ""}Last updated ${ago(r.pushed_at)} · <span id="p-views">…</span> views</div>
         <div class="news"><b>Latest Change</b><a href="${esc(latest?.html_url || r.html_url)}">${esc(latest ? latest.commit.message.split("\n")[0] : "No commits yet")}</a></div>
         <div class="promos">
           <div class="promo" style="--c:${CANDY[0]}"><span class="big">${new Date(r.created_at).getFullYear()}</span><span class="t">Started</span></div>
@@ -340,10 +372,47 @@ since ...... <em id="s-since">…</em>
       d.querySelectorAll("#readme img[src]").forEach(el => { const v = el.getAttribute("src"); if (!/^(https?:|data:)/.test(v)) el.src = new URL(v, raw).href; });
       d.querySelectorAll("#readme a[href]").forEach(el => { const v = el.getAttribute("href"); if (!/^(https?:|mailto:|#)/.test(v)) el.href = new URL(v, blob).href; });
       document.title = r.name;
+      fillShots(d);
       counter("p-" + r.name, once("p-" + r.name)).then(n => { const el = $("p-views"); if (el) el.textContent = n == null ? "?" : n.toLocaleString(); });
     } catch (e) {
       d.innerHTML = `<p class="crumbs"><a href="#">Home</a> ▸ Not found</p><p>Couldn't load this project (${esc(e.message)}). <a href="https://github.com/${USER}/${esc(name)}">Try it on GitHub</a>.</p>`;
     }
+  }
+
+  // Preview image: live-demo screenshot from the hourly job, else the README's first real image, else GitHub's repo card
+  const previews = fetch("previews.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  async function previewFor(r) {
+    const shot = (await previews)[r.name];
+    if (shot) return shot;
+    try {
+      const html = await get(API + r.name + "/readme", "application/vnd.github.html+json").then(x => x.text());
+      for (const [, src] of html.matchAll(/<img[^>]+src="([^"]+)"/g))
+        if (!/shields\.io|badge|\.svg/i.test(src))
+          return new URL(src.replace(/&amp;/g, "&"), `https://raw.githubusercontent.com/${USER}/${r.name}/${r.default_branch}/`).href;
+    } catch {}
+    return `https://opengraph.githubassets.com/1/${USER}/${r.name}`;
+  }
+  // Language breakdown from GitHub; repos it can't classify get a label from their file types
+  const KIND = { json: "Config", yaml: "Config", yml: "Config", toml: "Config", ini: "Config", conf: "Config", env: "Config",
+    md: "Docs", txt: "Docs", bat: "Batch", cmd: "Batch", ps1: "PowerShell", sh: "Shell", dockerfile: "Docker" };
+  async function langsFor(r) {
+    const l = await get(API + r.name + "/languages").then(x => x.json()).catch(() => ({}));
+    if (Object.keys(l).length) return l;
+    const files = await get(API + r.name + "/contents").then(x => x.json()).catch(() => []);
+    const out = {};
+    for (const f of Array.isArray(files) ? files : []) {
+      const k = KIND[(f.name.includes(".") ? f.name.split(".").pop() : f.name).toLowerCase()];
+      if (k && f.type === "file") out[k] = (out[k] || 0) + (f.size || 1);
+    }
+    return out;
+  }
+
+  function fillShots(root) {
+    root.querySelectorAll("img.shot[data-repo]").forEach(async img => {
+      const r = repos.find(x => x.name === img.dataset.repo) || { name: img.dataset.repo, default_branch: "main" };
+      img.onload = () => img.classList.add("in");
+      img.src = await previewFor(r);
+    });
   }
 
   function route() {
@@ -353,35 +422,63 @@ since ...... <em id="s-since">…</em>
     if (m) { scrollTo(0, 0); showRepo(decodeURIComponent(m[1])); }
     else { document.title = "My Homepage"; const t = location.hash && document.getElementById(location.hash.slice(1)); t ? t.scrollIntoView() : scrollTo(0, 0); }
   }
+  // Netscape-style status bar: walks through dial-up messages, then fades once the projects are in
+  const steps = ["Connecting to github.com…", "Host contacted. Waiting for reply…", "Transferring data (28.8 kbps)…"];
+  let si = 0;
+  const statusTick = setInterval(() => {
+    if (si < steps.length) { $("status-text").textContent = steps[si]; $("status-bar").style.width = (++si * 25) + "%"; }
+  }, 450);
+  function statusDone() {
+    clearInterval(statusTick); $("status-text").textContent = "Document: Done"; $("status-bar").style.width = "100%";
+    $("status").classList.add("done");
+  }
+
   addEventListener("hashchange", route);
   route();
 
   // Unauthenticated API: 60 requests/hour per visitor IP
   get(REPOS_URL)
     .then(r => r.json())
-    .then(data => {
-      repos = data.filter(r => !r.fork).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
+    .then(async data => {
+      repos = data.filter(r => !r.fork && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
       const latest = [...repos].sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at))[0];
       if (latest) { $("headline").textContent = `${latest.name} updated: ${latest.description || "new commits pushed"}`; $("headline").href = page(latest.name); }
-            $("promos").innerHTML = repos.slice(0, 3).map((r, i) => `
+      // Featured: most commits when the hourly job has counted them, otherwise most recently updated
+      const counts = (await snapshot).commitCounts || {};
+      const ranked = Object.keys(counts).length ? [...repos].sort((a, b) => (counts[b.name] || 0) - (counts[a.name] || 0)) : repos;
+      $("promos").innerHTML = ranked.slice(0, 3).map((r, i) => `
         <a class="promo" href="${page(r.name)}" style="--c:${CANDY[i]}">
-          <span class="big">${esc(r.language || "Code")}</span>
+          <img class="shot" alt="" data-repo="${esc(r.name)}">
+          <span class="big" data-big="${esc(r.name)}">${esc(r.language || "")}</span>
           <span class="t">${esc(r.name)}</span>
-          <span class="when">Updated ${ago(r.pushed_at)}</span>
+          <span class="when">${counts[r.name] ? `${counts[r.name].toLocaleString()} commits · ` : ""}Updated ${ago(r.pushed_at)}</span>
+          <span class="langs" data-langs="${esc(r.name)}"></span>
           <p>${esc(r.description) || ""}</p>
           <span class="go">View project</span>
         </a>`).join("");
+      ranked.slice(0, 3).forEach(async r => {
+        const l = await langsFor(r), total = Object.values(l).reduce((a, b) => a + b, 0);
+        const sorted = Object.entries(l).sort((a, b) => b[1] - a[1]);
+        const big = $("promos").querySelector(`[data-big="${CSS.escape(r.name)}"]`);
+        const line = $("promos").querySelector(`[data-langs="${CSS.escape(r.name)}"]`);
+        if (big && !big.textContent) big.textContent = sorted[0]?.[0] || "Project";
+        if (line) line.innerHTML = sorted.slice(0, 4).map(([k, n]) =>
+          `<span><i class="dot" style="background:${LANG[k] || "#999"}"></i>${esc(k)} ${Math.max(1, Math.round(n / total * 100))}%</span>`).join("");
+      });
       const langs = {};
       for (const r of repos) if (r.language) langs[r.language] = (langs[r.language] || 0) + 1;
       $("langs").innerHTML = Object.keys(langs).sort((a, b) => langs[b] - langs[a]).slice(0, 9)
         .map(l => `<a href="#projects" data-lang="${esc(l)}">${esc(l)}</a>`).join("");
       $("s-repos").textContent = repos.length;
       $("s-push").textContent = repos[0] ? ago(repos[0].pushed_at).replace(/ (\w)\w*s? ago/, "$1 ago") : "never";
-      if ($("langs").innerHTML) $("langs").insertAdjacentHTML("afterbegin", "<b>Built with:</b>");
+      if ($("langs").innerHTML) $("langs").insertAdjacentHTML("afterbegin", '<b>Built with:</b><a href="#projects" data-lang="">All</a>');
       render();
+      fillShots($("promos"));
+      statusDone();
     })
     .catch(e => {
       $("headline").textContent = "Couldn't reach GitHub right now";
+      statusDone();
       $("repos").innerHTML = `<p>Couldn't reach GitHub (${esc(e.message)}). <a href="https://github.com/${USER}">See my projects on GitHub</a>.</p>`;
     });
 </script>

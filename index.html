@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=VT323&display=swap">
-<title>My Homepage</title>
+<title>Justin</title>
 <style>
   :root {
     /* Apple Garamond look: EB Garamond, tightened; Lucida Grande on Mac, Lucida Sans Unicode on Windows */
@@ -194,11 +194,11 @@
   <div id="home">
   <div class="hero">
     <div>
-      <h1 class="name" id="name">Your Name</h1>
+      <h1 class="name" id="name">Justin</h1>
       <div class="tag"><span class="a">Projects.</span><span class="b">Mostly working.</span></div>
     </div>
     <div class="mac" aria-hidden="true">
-      <img class="photo" src="assets/computer.png" alt=""><pre class="screen"><span class="ln"><em>&gt;</em> stats --live</span><span class="ln">projects ... <em id="s-repos">…</em></span><span class="ln">commits .... <em id="s-commits">…</em></span><span class="ln">visitors ... <em id="s-hits">…</em></span><span class="ln">last push .. <em id="s-push">…</em></span><span class="ln">since ...... <em id="s-since">…</em></span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
+      <img class="photo" src="assets/computer.png" alt=""><pre class="screen"><span class="ln"><em>&gt;</em> stats --live</span><span class="ln">projects ... <em id="s-repos">…</em></span><span class="ln">contributions <em id="s-commits">…</em></span><span class="ln">visitors ... <em id="s-hits">…</em></span><span class="ln">last push .. <em id="s-push">…</em></span><span class="ln">since ...... <em id="s-since">…</em></span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
     </div>
   </div>
 
@@ -223,7 +223,7 @@
     <p><span class="count" id="count" aria-live="polite"></span></p>
     <p><a id="gh-foot" href="#">GitHub</a> | <a href="mailto:you@example.com">Contact Me</a></p>
     <p class="credit">Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>
-    <p>Copyright © <span id="year"></span> <span id="owner">Your Name</span>. All rights reserved.</p>
+    <p>Copyright © <span id="year"></span> <span id="owner">Justin</span>. All rights reserved.</p>
   </div>
 </div>
 
@@ -232,6 +232,7 @@
 <script>
   // EDIT THIS: your GitHub username
   const USER = "whos-json";
+  const NAME = "Justin"; // shown instead of the GitHub display name
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -265,7 +266,7 @@
 
   get(`https://api.github.com/users/${USER}`).then(r => r.json()).catch(() => null).then(u => {
     if (!u) return;
-    $("name").textContent = $("owner").textContent = /[a-z]/i.test(u.name || "") ? u.name : u.login;
+    $("name").textContent = $("owner").textContent = NAME || (/[a-z]/i.test(u.name || "") ? u.name : u.login);
   });
 
   let repos = [];
@@ -446,7 +447,7 @@
     $("home").hidden = !!m; $("detail").hidden = !m;
     $("tab-home").classList.toggle("on", !m); $("tab-proj").classList.toggle("on", !!m);
     if (m) { scrollTo(0, 0); showRepo(decodeURIComponent(m[1])); }
-    else { document.title = "My Homepage"; const t = location.hash && document.getElementById(location.hash.slice(1)); t ? t.scrollIntoView() : scrollTo(0, 0); }
+    else { document.title = NAME; const t = location.hash && document.getElementById(location.hash.slice(1)); t ? t.scrollIntoView() : scrollTo(0, 0); }
   }
   // Netscape-style status bar: walks through dial-up messages, then fades once the projects are in
   const steps = ["Connecting to github.com…", "Host contacted. Waiting for reply…", "Transferring data (28.8 kbps)…"];
@@ -496,8 +497,10 @@
       $("langs").innerHTML = Object.keys(langs).sort((a, b) => langs[b] - langs[a]).slice(0, 9)
         .map(l => `<a href="#projects" data-lang="${esc(l)}">${esc(l)}</a>`).join("");
       $("s-repos").textContent = repos.length;
-      const totalCommits = Object.entries(counts).filter(([n]) => repos.some(r => r.name === n)).reduce((t, [, c]) => t + c, 0);
-      $("s-commits").textContent = totalCommits ? totalCommits.toLocaleString() : "–";
+      // Last-year contributions as on the GitHub profile (saved by the hourly job); public commits until then
+      const contribs = (await snapshot).contributions
+        ?? Object.entries(counts).filter(([n]) => repos.some(r => r.name === n)).reduce((t, [, c]) => t + c, 0);
+      $("s-commits").textContent = contribs ? contribs.toLocaleString() : "–";
       // Year of the first commit (saved by the hourly job); until then, the oldest project's creation date
       const first = (await snapshot).firstCommit || repos.map(r => r.created_at).sort()[0];
       $("s-since").textContent = first ? new Date(first).getFullYear() : "–";

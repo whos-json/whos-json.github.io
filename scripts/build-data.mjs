@@ -42,6 +42,14 @@ for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
   const when = oldest[0]?.commit?.author?.date;
   if (when && (!out.firstCommit || when < out.firstCommit)) out.firstCommit = when;
 }
+// Contributions in the last year, the same total the profile page shows (includes private work if the profile shares it)
+if (process.env.GITHUB_TOKEN) {
+  const g = await fetch(`${API}/graphql`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ query: `{ user(login: "${USER}") { contributionsCollection { contributionCalendar { totalContributions } } } }` }) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const total = g?.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions;
+  if (Number.isFinite(total)) out.contributions = total;
+}
 out.savedAt = new Date().toISOString();
 writeFileSync("data.json", JSON.stringify(out));
 console.log(`data.json: ${Object.keys(out).length - 1} responses for ${repos.length} repos`);

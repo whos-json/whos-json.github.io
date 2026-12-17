@@ -18,6 +18,7 @@ async function save(url, accept = "") {
 }
 
 await save(`${API}/users/${USER}`);
+await save(`${API}/users/${USER}/events/public?per_page=30`); // recent activity on the GitHub page
 const repos = JSON.parse(await save(`${API}/users/${USER}/repos?per_page=100&sort=pushed`)).filter(r => !r.fork);
 for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
   const base = `${API}/repos/${USER}/`;
@@ -45,11 +46,20 @@ for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
 // Contributions in the last year, the same total the profile page shows (includes private work if the profile shares it)
 if (process.env.GITHUB_TOKEN) {
   const g = await fetch(`${API}/graphql`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
-    body: JSON.stringify({ query: `{ user(login: "${USER}") { contributionsCollection { contributionCalendar { totalContributions } } } }` }) })
+    body: JSON.stringify({ query: `{ user(login: "${USER}") { contributionsCollection { contributionCalendar { totalContributions
+      weeks { contributionDays { date contributionCount } } } } } }` }) })
     .then(r => r.ok ? r.json() : null).catch(() => null);
-  const total = g?.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions;
-  if (Number.isFinite(total)) out.contributions = total;
+  const cal = g?.data?.user?.contributionsCollection?.contributionCalendar;
+  if (Number.isFinite(cal?.totalContributions)) out.contributions = cal.totalContributions;
+  // The profile's green-squares calendar: first day, then each week's daily counts (Sunday first)
+  if (cal?.weeks?.length) out.calendar = { start: cal.weeks[0].contributionDays[0].date,
+    weeks: cal.weeks.map(w => w.contributionDays.map(d => d.contributionCount)) };
 }
 out.savedAt = new Date().toISOString();
-writeFileSync("data.json", JSON.stringify(out));
+// Project-page-only answers (READMEs, file lists, recent commits) go in a second file, so the home page stays light
+const heavy = k => /\/(readme|contents|commits\?per_page=6)$/.test(k);
+const light = {}, repoData = {};
+for (const [k, v] of Object.entries(out)) (heavy(k) ? repoData : light)[k] = v;
+writeFileSync("data.json", JSON.stringify(light));
+writeFileSync("data-repos.json", JSON.stringify(repoData));
 console.log(`data.json: ${Object.keys(out).length - 1} responses for ${repos.length} repos`);

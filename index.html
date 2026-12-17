@@ -160,6 +160,16 @@
   .cbox .news { margin: 0; border: 0; border-bottom: 1px solid #bbb; }
   .cbox dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 14px; margin: 0; padding: 14px 16px; font-size: 12px; }
   .cbox dt { font-weight: bold; color: #444; } .cbox dd { margin: 0; }
+  /* Contribution calendar: GitHub's year of squares, drawn as bevelled pixels in CRT greens */
+  .cal { margin-top: 22px; }
+  .cal .news span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
+  .cal-scroll { overflow-x: auto; padding: 10px 2px 2px; }
+  .cal-grid { display: grid; grid-template-rows: 12px repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 2px; width: max-content; margin: 0 auto; }
+  .cal-grid b { grid-row: 1; font: 9px/12px var(--ui); color: #777; white-space: nowrap; }
+  .cal-grid i, .cal-key i { display: block; width: 9px; height: 9px; border: 1px solid rgba(0,0,0,.25); box-shadow: inset 1px 1px rgba(255,255,255,.35); }
+  .l0 { background: #ececec; } .l1 { background: #b7e4c0; } .l2 { background: #6cc788; } .l3 { background: #2f9b55; } .l4 { background: #145c2e; }
+  .cal-key { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin: 6px 2px 0; font-size: 10px; color: #777; }
+  .cal-key i { display: inline-block; }
   /* 90s footer furniture */
   /* Footer, laid out like apple.com c. 1999: search, link row, then small grey fine print */
   .find label { align-self: center; color: #444; }
@@ -259,7 +269,7 @@
     .screen, .ln, .shot.in { animation: none !important; } .shot { clip-path: none; } .status { display: none; } }
 
   @media (max-width: 520px) {
-    .files { columns: 1; } .hero { grid-template-columns: 1fr; } .mac { width: 70%; margin: 0 auto; order: -1; }
+    .files { columns: 1; } .hero { grid-template-columns: 1fr; } .mac { width: 88%; max-width: 340px; margin: 0 auto; order: -1; } .screen { font-size: 11px; } /* legible terminal on phones */
     .tag .a { font-size: 30px; } .tag .b { font-size: 26px; }
     .promos { grid-template-columns: 1fr; } .promo { border-left: 0; border-top: 1px solid #aaa; } .promo:first-child { border-top: 0; }
     .tabs a { font-size: 12px; }
@@ -280,7 +290,7 @@
       <div class="tag"><span class="a">Projects.</span><span class="b">Mostly working.</span></div>
     </div>
     <div class="mac" aria-hidden="true">
-      <img class="photo" src="assets/computer.png" alt=""><pre class="screen"><span class="ln"><em>&gt;</em> stats --live</span><span class="ln">projects ... <em id="s-repos">…</em></span><span class="ln">contributions <em id="s-commits">…</em></span><span class="ln">visitors ... <em id="s-hits">…</em></span><span class="ln">last push .. <em id="s-push">…</em></span><span class="ln">since ...... <em id="s-since">…</em></span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
+      <img class="photo" src="assets/computer.webp" alt=""><pre class="screen"><span class="ln"><em>&gt;</em> stats --live</span><span class="ln">projects ... <em id="s-repos">…</em></span><span class="ln">contributions <em id="s-commits">…</em></span><span class="ln">visitors ... <em id="s-hits">…</em></span><span class="ln">last push .. <em id="s-push">…</em></span><span class="ln">since ...... <em id="s-since">…</em></span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
     </div>
   </div>
 
@@ -289,6 +299,12 @@
   <div class="news"><b>Hot News Headlines</b><a id="headline" href="#projects">Loading the latest from GitHub…</a></div>
 
   <div class="promos" id="promos"></div>
+
+  <div class="cal" id="cal" hidden>
+    <div class="news"><b>A Year of Building</b><span id="cal-total"></span></div>
+    <div class="cal-scroll"><div class="cal-grid" id="cal-grid" role="img"></div></div>
+    <p class="cal-key">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</p>
+  </div>
 
   <div class="news listbar" id="projects"><b>All Projects</b><span id="listcount"></span>
     <span class="views" role="group" aria-label="View as"><button type="button" data-view="list" title="View as list" aria-label="List view">☰</button><button type="button" data-view="grid" title="View as icons" aria-label="Grid view">▦</button></span></div>
@@ -309,7 +325,7 @@
           <a class="gh-link" href="#">GitHub profile</a>
         </div>
       </div>
-      <div class="mac"><img class="photo" src="assets/computer.png" alt=""><pre class="screen" aria-hidden="true"><span class="ln"><em>&gt;</em> mail justin</span><span class="ln">To: jfan2807@gmail.com</span><span class="ln">Subject: Hello!</span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre></div>
+      <div class="mac"><img class="photo" src="assets/computer.webp" alt=""><pre class="screen" aria-hidden="true"><span class="ln"><em>&gt;</em> mail justin</span><span class="ln">To: jfan2807@gmail.com</span><span class="ln">Subject: Hello!</span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre></div>
     </div>
     <div class="cbox">
       <div class="news"><b>Get in touch</b><span></span></div>
@@ -359,8 +375,14 @@
   const REPOS_URL = `https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`;
   // data.json is saved hourly by .github/workflows/data.yml; with it, visitors make no GitHub calls at all
   const snapshot = fetch("data.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  // Project-page answers (READMEs, files, commits) live in data-repos.json, fetched the first time one is needed
+  let repoSnapshot;
+  const heavy = url => /\/(readme|contents|commits\?per_page=6)$/.test(url);
   async function get(url, accept) {
-    const saved = (await snapshot)[(accept || "") + url];
+    const k = (accept || "") + url;
+    const saved = heavy(url)
+      ? (await (repoSnapshot ||= fetch("data-repos.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))))[k] ?? (await snapshot)[k]
+      : (await snapshot)[k];
     if (saved === false) throw new Error(404);
     if (saved != null) return wrap(saved);
     const key = "gh:" + (accept || "") + url;
@@ -483,10 +505,11 @@
               <a href="${esc(r.html_url)}">View on GitHub</a>
               ${r.homepage ? `<a href="${esc(r.homepage)}">Live demo</a>` : ""}
               <a href="${esc(r.html_url)}/archive/refs/heads/${esc(r.default_branch)}.zip">Download .zip</a>
+              <a class="share" href="p/${encodeURIComponent(r.name)}/" title="A link that shows this project's preview when shared">Copy share link</a>
             </div>
           </div>
           <div class="mac" style="--c:${c}" aria-hidden="true">
-            <img class="photo" src="assets/computer.png" alt=""><pre class="screen">${[`git clone ${r.clone_url}`, `cd ${r.name}`, ...runSteps(files)]
+            <img class="photo" src="assets/computer.webp" alt=""><pre class="screen">${[`git clone ${r.clone_url}`, `cd ${r.name}`, ...runSteps(files)]
               .map(c => `<span class="ln"><em>&gt;</em> ${esc(c)}</span>`).join("")}<span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
           </div>
         </div>
@@ -519,7 +542,16 @@
       typeScreen(d.querySelector(".screen"));
       counter("p-" + r.name, once("p-" + r.name)).then(n => { const el = $("p-views"); if (el) el.textContent = n == null ? "?" : n.toLocaleString(); });
     } catch (e) {
-      d.innerHTML = `<p class="crumbs"><a href="#">Home</a> ▸ Not found</p><p>Couldn't load this project (${esc(e.message)}). <a href="https://github.com/${USER}/${esc(name)}">Try it on GitHub</a>.</p>`;
+      // Same "Sorry." page as 404.html; a rate limit gets its own wording, since the project may well exist
+      const missing = /^404$/.test(e.message);
+      d.innerHTML = `<p class="crumbs"><a href="#">Home</a> ▸ <a href="#projects">Projects</a> ▸ ${missing ? "Not found" : "Unavailable"}</p>
+        <div class="hero phero"><div><h1 class="name">Sorry.</h1>
+          <div class="tag"><span class="a">${missing ? `There's no project called “${esc(name)}”. It may have been renamed, or it never made it out of the lab.`
+            : `This project couldn't be loaded right now (${esc(e.message)}).`}</span></div>
+          <div class="acts"><a href="#projects">Browse all projects</a><a href="https://github.com/${USER}/${encodeURIComponent(name)}">Try it on GitHub</a></div></div>
+          <div class="mac"><img class="photo" src="assets/computer.webp" alt=""><pre class="screen" aria-hidden="true"><span class="ln"><em>&gt;</em> cd ${esc(name)}</span><span class="ln">${missing ? "no such project" : "connection failed"}</span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre></div></div>`;
+      document.title = `Not found · ${NAME}`;
+      typeScreen(d.querySelector(".screen"));
     }
   }
 
@@ -653,6 +685,42 @@
     clearInterval(statusTick); $("status-text").textContent = "Document: Done"; $("status-bar").style.width = "100%";
     $("status").classList.add("done");
   }
+
+  // Contribution calendar from the hourly snapshot (GitHub only gives it to signed-in requests)
+  function drawCalendar(cal, total) {
+    if (!cal?.weeks?.length) return;
+    const max = Math.max(1, ...cal.weeks.flat()), start = new Date(cal.start + "T00:00:00Z");
+    const lvl = n => n ? Math.min(4, Math.ceil(n / max * 4)) : 0;
+    let html = "", day = 0, lastMonth = -1;
+    cal.weeks.forEach((w, wi) => {
+      const first = new Date(start.getTime() + day * 864e5);
+      const col = wi + 1;
+      if (first.getUTCMonth() !== lastMonth && wi < cal.weeks.length - 2) {
+        lastMonth = first.getUTCMonth();
+        html += `<b style="grid-column:${col}">${first.toLocaleString("en", { month: "short", timeZone: "UTC" })}</b>`;
+      }
+      const offset = wi === 0 ? first.getUTCDay() : 0; // the first week can start mid-week
+      w.forEach((n, di) => {
+        const d = new Date(start.getTime() + (day + di) * 864e5).toLocaleDateString("en", { dateStyle: "medium", timeZone: "UTC" });
+        html += `<i class="l${lvl(n)}" style="grid-column:${col};grid-row:${di + offset + 2}" title="${n} contribution${n === 1 ? "" : "s"} on ${d}"></i>`;
+      });
+      day += w.length;
+    });
+    $("cal-grid").innerHTML = html;
+    $("cal-grid").setAttribute("aria-label", `${total.toLocaleString()} contributions in the last year`);
+    $("cal-total").textContent = `${total.toLocaleString()} contributions in the last year`;
+    $("cal").hidden = false;
+  }
+  snapshot.then(s => drawCalendar(s.calendar, s.contributions ?? s.calendar?.weeks.flat().reduce((a, b) => a + b, 0)));
+
+  // "Copy share link": copies the project's share-page address (its own link preview); without clipboard access it just opens it
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a.share");
+    if (!a || !navigator.clipboard) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(a.href).then(() => { a.textContent = "Link copied!"; setTimeout(() => a.textContent = "Copy share link", 2000); },
+      () => location.href = a.href);
+  });
 
   addEventListener("hashchange", route);
   route();

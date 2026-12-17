@@ -6,7 +6,7 @@ on:
   workflow_dispatch: # "Run workflow" button in the Actions tab
   push:
     branches: [main]
-    paths-ignore: [data.json, previews.json, "previews/**"] # don't retrigger on our own commit
+    paths-ignore: [data.json, data-repos.json, previews.json, "previews/**", "p/**"] # don't retrigger on our own commit
 
 permissions:
   contents: write
@@ -34,6 +34,10 @@ jobs:
           node scripts/screenshots.mjs
         env:
           GH_USER: whos-json
+      - name: Share pages with per-project link previews
+        run: node scripts/share-pages.mjs
+        env:
+          GH_USER: whos-json
       - name: Commit if changed
         run: |
           # savedAt always changes; revert data.json if nothing else did
@@ -41,7 +45,7 @@ jobs:
              diff <(git show HEAD:data.json | jq -S 'del(.savedAt)') <(jq -S 'del(.savedAt)' data.json) >/dev/null; then
             git checkout -- data.json
           fi
-          git add data.json previews.json previews
+          git add data.json data-repos.json previews.json previews p
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

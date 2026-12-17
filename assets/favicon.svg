@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Pixel iMac G3: blueberry shell, lit green terminal -->
+  <path fill="#1f6fb2" d="M2 1h12v1h1v11h-1v1H2v-1H1V2h1z"/>
+  <path fill="#e8eef3" d="M3 2h10v8H3z"/>
+  <path fill="#0b1a10" d="M4 3h8v6H4z"/>
+  <path fill="#8ff0a4" d="M5 4h1v1H5zM6 5h1v1H6zM5 6h1v1H5zM7 7h3v1H7z"/>
+  <path fill="#9fd3f5" d="M3 11h10v1H3z"/>
+  <path fill="#0a3d66" d="M4 14h8v1H4z"/>
+</svg>

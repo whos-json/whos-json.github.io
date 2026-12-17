@@ -12,11 +12,14 @@ mkdirSync("previews", { recursive: true });
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-for (const r of repos.filter(r => !r.fork && /^https?:\/\//.test(r.homepage || ""))) {
+// A project's demo: its homepage, else its GitHub Pages site (the portfolio itself excluded)
+const demo = r => /^https?:\/\//.test(r.homepage || "") ? r.homepage
+  : r.has_pages && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase() ? `https://${USER}.github.io/${r.name}/` : null;
+for (const r of repos.filter(r => !r.fork && demo(r))) {
   const fresh = Date.now() - Date.parse(r.pushed_at) < 2 * 3600e3;
   if (existsSync(file(r.name)) && !fresh) continue;
   try {
-    await page.goto(r.homepage, { waitUntil: "networkidle", timeout: 30000 });
+    await page.goto(demo(r), { waitUntil: "networkidle", timeout: 30000 });
     await page.waitForTimeout(1500); // let intro animations settle
     await page.screenshot({ path: file(r.name), type: "jpeg", quality: 70 });
     console.log("shot", r.name);

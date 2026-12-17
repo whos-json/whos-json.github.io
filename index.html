@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="justin's projects, live from GitHub. Mostly working.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- Link previews (WhatsApp, LinkedIn, Slack, X). Crawlers don't run JavaScript, so these are static -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://whos-json.github.io/">
+<meta property="og:title" content="justin">
+<meta property="og:description" content="Projects. Mostly working. Live from GitHub.">
+<meta property="og:image" content="https://whos-json.github.io/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="justin: an iMac G3 with a green terminal screen">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=VT323&display=swap">
 <title>justin</title>
@@ -70,6 +81,7 @@
   .screen em { font-style: normal; color: #fff; } .screen u { text-decoration: none; color: #7fb4ff; }
   .cur { display: inline-block; width: .6em; height: 1em; background: #8ff0a4; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
+  .cur.typing { animation: none; } /* solid while typing, like a real terminal */
   @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
   .stamp { text-align: right; font-size: 11px; color: #666; margin: 18px 0 4px; }
 
@@ -108,12 +120,10 @@
   #repos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 4px; }
   .repo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 6px; border-bottom: 1px dotted #999; text-decoration: none; color: #000; }
   .repo:hover { background: #ffffcc; } /* classic yellow row highlight */
-  /* Mac OS 8-style bevelled picture frame */
-  .repo .thumb { margin: 0; width: 96px; border: 1px solid #000; outline: 2px solid #ddd; outline-offset: 0;
-    box-shadow: 3px 3px 0 #999; background: #fff; }
+  .repo .thumb { margin: 0; width: 96px; }
   .new { display: inline-block; margin-left: 6px; padding: 0 4px; font: bold 9px/14px Verdana, sans-serif; color: #fff; background: #d00;
-    border: 1px solid #800; vertical-align: 2px; animation: blink 1.2s steps(1) infinite; }
-  @keyframes blink { 50% { color: #ff0; } }
+    border: 1px solid #800; vertical-align: 2px; animation: newblink 1.2s steps(1) infinite; }
+  @keyframes newblink { 50% { color: #ff0; } }
   @media (prefers-reduced-motion: reduce) { .new { animation: none; } }
   .rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .rt b { font-size: 13px; overflow-wrap: anywhere; }
@@ -145,10 +155,15 @@
   .find p { margin: 4px 0; }
   .count { color: #666; }
   /* 90s footer furniture */
-  .odo { margin-top: 10px; }
+  /* Footer, laid out like apple.com c. 1999: search, link row, then small grey fine print */
+  .find label { align-self: center; color: #444; }
+  .find .flinks { margin: 12px 0 10px; font-size: 11px; color: #999; }
+  .odo { color: #777; font-size: 10px; }
+  .odo .sep { margin: 0 6px; }
+  .fine { margin-top: 10px !important; color: #999; font-size: 10px; line-height: 1.6; }
+  .fine a { color: #999; }
   #odometer { display: inline-block; font: 13px/1 VT323, "Courier New", monospace; letter-spacing: 3px; color: #8ff0a4; background: #111;
     padding: 2px 3px 1px 5px; border: 2px inset #999; vertical-align: -2px; }
-  .updated { color: #888; }
   /* Webring between projects */
   .ring { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 4px; padding: 6px; font-size: 11px;
     border: 1px solid #bbb; background: linear-gradient(#fafafa, #e6e6e6); }
@@ -197,10 +212,24 @@
   .readme blockquote { margin: 0 0 10px; padding-left: 10px; border-left: 3px solid #ccc; color: #666; }
   .readme hr { border: 0; border-top: 1px solid #ccc; }
 
-  /* Previews: quiet 16:10 frames */
-  .shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top;
-    border: 1px solid #c8c8c8; background: #f2f2f2; margin-bottom: 6px; }
-  .big-shot { margin: 14px 0 4px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  /* Previews framed as Mac OS 8 "Platinum" windows, drawn with background layers in the image's padding:
+     close box, a gap in the stripes around it, pinstriped title bar, grey frame */
+  .shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; margin-bottom: 6px;
+    padding: 14px 4px 4px; border: 1px solid #333; border-radius: 2px 2px 0 0;
+    background:
+      linear-gradient(135deg, #fff, #aaa) 7px 3px / 8px 8px no-repeat,
+      linear-gradient(#444, #444) 6px 2px / 10px 10px no-repeat,
+      linear-gradient(#ddd, #ddd) 3px 0 / 16px 14px no-repeat,
+      repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 3px / 100% 8px no-repeat,
+      #ddd;
+    box-shadow: inset 1px 1px #fff, inset -1px -1px #999, 1px 1px 0 #000; } /* Platinum: hard 1px drop shadow, no blur */
+  .big-shot { margin: 14px 0 4px; padding: 20px 6px 6px;
+    background:
+      linear-gradient(135deg, #fff, #aaa) 9px 5px / 10px 10px no-repeat,
+      linear-gradient(#444, #444) 8px 4px / 12px 12px no-repeat,
+      linear-gradient(#ddd, #ddd) 4px 0 / 20px 20px no-repeat,
+      repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 5px / 100% 11px no-repeat,
+      #ddd; }
 
   /* 90s motion, kept tasteful */
   .screen { animation: crt-on .7s ease-out both; transform-origin: center; }
@@ -209,8 +238,7 @@
   /* Terminal lines (typed out by typeScreen) */
   .ln { display: block; }
   .shot { clip-path: inset(0 0 100% 0); }
-  .shot.in { animation: dialup 1.4s steps(7) forwards; }
-  @keyframes dialup { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  .shot.in { clip-path: none; }
   .status { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 3px 10px;
     font: 11px var(--ui); background: linear-gradient(#eee, #d6d6d6); border-top: 1px solid #999; transition: opacity .6s .9s; z-index: 5; }
   .status .bar { width: 120px; height: 9px; border: 1px solid #777; background: #fff; }
@@ -231,7 +259,7 @@
 <body>
 <div class="page">
   <nav class="tabs" aria-label="Sections">
-    <a class="on" id="tab-home" href="#">Home</a><a id="tab-proj" href="#projects">Projects</a><a id="gh-tab" href="#">GitHub</a><a href="mailto:you@example.com">Contact</a>
+    <a class="on" id="tab-home" href="#">Home</a><a id="tab-proj" href="#projects">Projects</a><a id="gh-tab" href="#">GitHub</a><a href="mailto:jfan2807@gmail.com">Contact</a>
   </nav>
   <div class="sub" id="langs" aria-label="Languages"></div>
 
@@ -262,15 +290,15 @@
 
   <div class="find">
     <form onsubmit="event.preventDefault()" role="search">
-      <input id="q" type="search" aria-label="Search projects" placeholder="name or language">
+      <label for="q">Search projects:</label>
+      <input id="q" type="search" placeholder="name or language">
       <button type="submit">Search</button>
     </form>
     <p><span class="count" id="count" aria-live="polite"></span></p>
-    <p class="odo">You are visitor no. <span id="odometer">000000</span></p>
-    <p class="updated" id="updated"></p>
-    <p><a id="gh-foot" href="#">GitHub</a> | <a href="mailto:you@example.com">Contact Me</a></p>
-    <p class="credit">Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>
-    <p>Copyright © <span id="year"></span> <span id="owner">justin</span>. All rights reserved.</p>
+    <p class="flinks"><a href="#">Home</a> | <a href="#projects">Projects</a> | <a id="gh-foot" href="#">GitHub</a> | <a href="mailto:jfan2807@gmail.com">Contact Me</a></p>
+    <p class="odo">You are visitor no. <span id="odometer">000000</span><span class="sep">·</span><span id="updated"></span></p>
+    <p class="fine">Copyright © <span id="year"></span> <span id="owner">justin</span>. All rights reserved.<br>
+      Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
   </div>
 </div>
 
@@ -461,8 +489,48 @@
     }
   }
 
+  // Images arrive like on a 56k modem: each starts at its own moment, then paints top to bottom
+  // in uneven chunks, sometimes stalling mid-image.
+  async function dialup(img) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return img.classList.add("in");
+    await sleep(Math.random() * 1800);
+    for (let shown = 0; shown < 100; ) {
+      shown = Math.min(100, shown + 4 + Math.random() * 22);
+      img.style.clipPath = `inset(0 0 ${100 - shown}% 0)`;
+      await sleep(Math.random() < 0.12 ? 500 + Math.random() * 900 : 60 + Math.random() * 220);
+    }
+    img.style.clipPath = ""; img.classList.add("in");
+  }
+
   // Preview image: live-demo screenshot from the hourly job, else the README's first real image, else GitHub's repo card
   const previews = fetch("previews.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  // Cover art for projects with no screenshot: a 1999 software-box look in the project's language colour
+  const tile = r => {
+    const c = LANG[r.language] || "#6c7a89", x = t => t.replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+    const [R, G, B] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    const ink = 0.299 * R + 0.587 * G + 0.114 * B > 160 ? "#222" : "#fff"; // dark text on light colours like JS yellow
+    // Long names break onto two lines at the separator nearest the middle; Garamond is ~0.47em per character
+    const cuts = [...r.name.matchAll(/[-_.]|[a-z](?=[A-Z])/g)].map(m => m.index), mid = r.name.length / 2; // after a separator, or between camelCase words
+    const cut = r.name.length > 13 && cuts.length ? cuts.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a) : -1;
+    const lines = cut < 0 ? [r.name] : [r.name.slice(0, cut + 1), r.name.slice(cut + 1)];
+    const size = Math.min(46, Math.floor(580 / Math.max(6, ...lines.map(l => l.length))));
+    const top = 136 - (lines.length - 1) * size * 0.95;
+    return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+        <radialGradient id="orb" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <pattern id="pin" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0h3v1H0z" fill="#fff" opacity=".07"/></pattern>
+      </defs>
+      <rect width="320" height="200" fill="#fff"/><rect width="320" height="200" fill="url(#bg)"/><rect width="320" height="200" fill="url(#pin)"/>
+      <text x="335" y="210" text-anchor="end" font-family="Garamond, 'EB Garamond', Georgia, serif" font-size="250" fill="#fff" opacity=".18">${x(r.name[0].toUpperCase())}</text>
+      <circle cx="262" cy="52" r="58" fill="url(#orb)"/>
+      <path d="M0 0h320v78C220 96 110 70 0 92z" fill="url(#gl)"/>
+      <text x="22" y="${top}" font-family="Garamond, 'EB Garamond', Georgia, serif" font-size="${size}" letter-spacing="-.5" fill="${ink}">${lines.map((l, i) => `<tspan x="22" dy="${i ? size * 0.95 : 0}">${x(l)}</tspan>`).join("")}</text>
+      <rect x="23" y="150" width="34" height="2" fill="${ink}" opacity=".7"/>
+      <text x="23" y="170" font-family="Verdana, sans-serif" font-size="10" letter-spacing="1.5" fill="${ink}" opacity=".85">${x((r.language || "Project").toUpperCase())}</text>
+    </svg>`);
+  };
   async function previewFor(r) {
     const shot = (await previews)[r.name];
     if (shot) return shot;
@@ -472,7 +540,7 @@
         if (!/shields\.io|badge|\.svg/i.test(src))
           return new URL(src.replace(/&amp;/g, "&"), `https://raw.githubusercontent.com/${USER}/${r.name}/${r.default_branch}/`).href;
     } catch {}
-    return `https://opengraph.githubassets.com/1/${USER}/${r.name}`;
+    return tile(r);
   }
   // Language breakdown from GitHub; repos it can't classify get a label from their file types
   const KIND = { json: "Config", yaml: "Config", yml: "Config", toml: "Config", ini: "Config", conf: "Config", env: "Config",
@@ -490,30 +558,37 @@
   }
 
   // Type commands like a person typing quickly: uneven keystrokes, the odd hesitation, a beat before Enter.
-  // Output lines appear in one go, like a real terminal.
+  // After Enter the program's output appears in one burst, once its data has arrived (no "…" left),
+  // so nothing on screen changes after it is printed.
   const sleep = ms => new Promise(res => setTimeout(res, ms));
+  const loaded = async el => { for (let t = 0; t < 80 && el.textContent.includes("…"); t++) await sleep(100); };
   async function typeScreen(screen) {
     if (!screen || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lines = [...screen.querySelectorAll(".ln")];
     lines.forEach(l => l.style.visibility = "hidden");
     await sleep(900); // CRT warm-up
-    for (const ln of lines) {
+    for (let i = 0; i < lines.length; i++) {
       if (!screen.isConnected) return; // visitor navigated away
-      const prompt = ln.firstElementChild?.tagName === "EM" && ln.textContent.startsWith(">");
-      const text = prompt ? ln.textContent.slice(1).trim() : "";
+      const ln = lines[i], text = ln.textContent.slice(1).trim();
       ln.style.visibility = "";
-      if (prompt && text && !ln.querySelector(".cur")) {
-        ln.innerHTML = "<em>&gt;</em> ";
-        const typed = document.createTextNode(""), cur = document.createElement("span");
-        cur.className = "cur"; ln.append(typed, cur);
-        for (const ch of text) {
-          typed.data += ch;
-          await sleep((ch === " " ? 45 : 15) + Math.random() * 45 + (Math.random() < 0.04 ? 160 : 0));
-        }
-        await sleep(200); // beat before Enter
-        cur.remove();
+      if (!text) break; // final empty prompt: leave the blinking cursor
+      ln.innerHTML = "<em>&gt;</em> ";
+      const typed = document.createTextNode(""), cur = document.createElement("span");
+      cur.className = "cur typing"; ln.append(typed, cur);
+      for (const ch of text) {
+        typed.data += ch;
+        await sleep((ch === " " ? 45 : 15) + Math.random() * 45 + (Math.random() < 0.04 ? 160 : 0));
       }
-      await sleep(prompt ? 120 : 70);
+      await sleep(200); // beat before Enter
+      cur.remove();
+      const out = [];
+      while (lines[i + 1] && !lines[i + 1].textContent.startsWith(">")) out.push(lines[++i]);
+      if (!out.length) continue;
+      await sleep(120 + Math.random() * 200); // program starting up
+      await Promise.all(out.map(loaded));
+      if (!screen.isConnected) return;
+      out.forEach(l => l.style.visibility = "");
+      await sleep(250);
     }
   }
   typeScreen(document.querySelector("#home .screen"));
@@ -521,7 +596,7 @@
   function fillShots(root) {
     root.querySelectorAll("img.shot[data-repo]").forEach(async img => {
       const r = repos.find(x => x.name === img.dataset.repo) || { name: img.dataset.repo, default_branch: "main" };
-      img.onload = () => img.classList.add("in");
+      img.onload = () => dialup(img);
       img.src = await previewFor(r);
     });
   }

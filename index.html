@@ -454,7 +454,7 @@
     try { localStorage.setItem("view", v); } catch {}
   };
   document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
-  setView((() => { try { return localStorage.getItem("view"); } catch {} })() === "grid" ? "grid" : "list");
+  setView((() => { try { return localStorage.getItem("view"); } catch {} })() === "list" ? "list" : "grid");
   $("langs").onclick = e => { const l = e.target.dataset.lang; if (l != null) { $("q").value = l; render(); } };
 
   // Visit counts: Abacus, a free no-signup counter (abacus.jasoncameron.dev).

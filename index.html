@@ -54,6 +54,8 @@
   /* The computer screen */
   /* Real photo of a 1998 all-in-one (Wikimedia Commons, CC BY-SA 3.0) with the live terminal laid over its glass */
   .mac { position: relative; }
+  .mac::before { content: ""; position: absolute; z-index: 0; left: 14.9%; top: 14.8%; width: 70.1%; height: 53%;
+    background: radial-gradient(ellipse 60% 50% at 40% 35%, #3a4240, #151a19 70%, #0b0e0d); } /* switched-off CRT */
   .photo { display: block; width: 100%; height: auto; position: relative; z-index: 1; pointer-events: none; }
   /* The glass is cut out of the photo, so the terminal sits behind it: exact fit, real reflections on top */
   .screen { position: absolute; z-index: 0; left: 14.9%; top: 14.8%; width: 70.1%; height: 53%; box-sizing: border-box; margin: 0; padding: 7% 8%; border-radius: 0; overflow: hidden;
@@ -95,12 +97,19 @@
 
   /* Full list */
   h2 { letter-spacing: -0.02em; font: 28px var(--serif); margin: 18px 0 4px; }
-  .repo { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 6px 0; border-bottom: 1px dotted #bbb; }
-  .repo h3 { margin: 0; font-size: 13px; }
-  .repo p { margin: 1px 0 0; color: #333; grid-column: 1; }
-  .repo .meta { grid-row: 1 / span 2; grid-column: 2; font-size: 11px; color: #666; text-align: right; white-space: nowrap; }
+  /* Project list, in the style of a 1999 product listing: thumbnail, bold name, grey copy, "Learn more" */
+  .listbar { margin-top: 18px; } .listbar span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
+  #repos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 4px; }
+  .repo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ddd; text-decoration: none; color: #000; }
+  .repo .thumb { margin: 0; width: 96px; }
+  .rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .rt b { font-size: 13px; overflow-wrap: anywhere; }
+  .rd { font-size: 11px; color: #555; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rm { font-size: 10px; color: #888; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; }
-  .new { color: #c00; font-size: 10px; font-weight: bold; margin-left: 4px; }
+  .repo .go { font-size: 11px; color: #0000cc; }
+  .repo:hover .go, .repo:hover b { text-decoration: underline; }
+  @media (max-width: 560px) { #repos { grid-template-columns: 1fr; } }
 
   /* Footer search */
   .find { text-align: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #999; font-size: 11px; }
@@ -152,10 +161,9 @@
   .screen { animation: crt-on .7s ease-out both; transform-origin: center; }
   @keyframes crt-on { 0% { transform: scale(1, .004); filter: brightness(4); } 45% { transform: scale(1, .004); filter: brightness(4); }
     70% { transform: scale(1, 1.03); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
-  .ln { display: block; animation: type-in .01s backwards; }
-  .ln:nth-child(1) { animation-delay: .8s; } .ln:nth-child(2) { animation-delay: 1.15s; } .ln:nth-child(3) { animation-delay: 1.45s; }
-  .ln:nth-child(4) { animation-delay: 1.75s; } .ln:nth-child(5) { animation-delay: 2.05s; } .ln:nth-child(6) { animation-delay: 2.35s; }
-  @keyframes type-in { from { opacity: 0; } to { opacity: 0; } }
+  /* Typewriter: each line is revealed left to right in character-sized steps (timings set by typeScreen) */
+  .ln { display: block; width: max-content; max-width: 100%; }
+  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   .shot { clip-path: inset(0 0 100% 0); }
   .shot.in { animation: dialup 1.4s steps(7) forwards; }
   @keyframes dialup { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
@@ -166,7 +174,7 @@
     transition: width .35s steps(4); }
   .status.done { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) {
-    .screen, .ln, .shot.in { animation: none; } .shot { clip-path: none; } .status { display: none; } }
+    .screen, .ln, .shot.in { animation: none !important; } .shot { clip-path: none; } .status { display: none; } }
 
   @media (max-width: 520px) {
     .files { columns: 1; } .hero { grid-template-columns: 1fr; } .mac { width: 70%; margin: 0 auto; order: -1; }
@@ -190,7 +198,7 @@
       <div class="tag"><span class="a">Projects.</span><span class="b">Mostly working.</span></div>
     </div>
     <div class="mac" aria-hidden="true">
-      <img class="photo" src="assets/computer.png" alt=""><pre class="screen"><span class="ln"><em>&gt;</em> stats --live</span><span class="ln">projects ... <em id="s-repos">…</em></span><span class="ln">visitors ... <em id="s-hits">…</em></span><span class="ln">last push .. <em id="s-push">…</em></span><span class="ln">since ...... <em id="s-since">…</em></span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
+      <img class="photo" src="assets/computer.png" alt=""><pre class="screen"><span class="ln"><em>&gt;</em> stats --live</span><span class="ln">projects ... <em id="s-repos">…</em></span><span class="ln">commits .... <em id="s-commits">…</em></span><span class="ln">visitors ... <em id="s-hits">…</em></span><span class="ln">last push .. <em id="s-push">…</em></span><span class="ln">since ...... <em id="s-since">…</em></span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
     </div>
   </div>
 
@@ -200,7 +208,7 @@
 
   <div class="promos" id="promos"></div>
 
-  <h2 id="projects">All projects</h2>
+  <div class="news listbar" id="projects"><b>All Projects</b><span id="listcount"></span></div>
   <div id="repos"><p>Connecting to GitHub…</p></div>
 
   </div>
@@ -257,7 +265,6 @@
 
   get(`https://api.github.com/users/${USER}`).then(r => r.json()).catch(() => null).then(u => {
     if (!u) return;
-    $("s-since").textContent = new Date(u.created_at).getFullYear();
     $("name").textContent = $("owner").textContent = /[a-z]/i.test(u.name || "") ? u.name : u.login;
   });
 
@@ -268,13 +275,18 @@
     const list = repos.filter(r => !q || r.name.toLowerCase().includes(q) || (r.language || "").toLowerCase().includes(q));
     $("langs").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.lang.toLowerCase() === q));
     $("count").textContent = q ? `${list.length} project${list.length === 1 ? "" : "s"} match "${$("q").value.trim()}"` : "";
+    $("listcount").textContent = `${list.length} of ${repos.length}`;
     $("repos").innerHTML = list.length ? list.map(r => `
-      <div class="repo">
-        <h3><a href="${page(r.name)}">${esc(r.name)}</a></h3>
-        <div class="meta">${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)}<br>` : ""}${ago(r.pushed_at)}
-          ${r.homepage ? `<br><a href="${esc(r.homepage)}">Live demo</a>` : ""}</div>
-        <p>${esc(r.description) || "<i>No description yet.</i>"}</p>
-      </div>`).join("") : "<p>No matching projects.</p>";
+      <a class="repo" href="${page(r.name)}">
+        <img class="shot thumb" alt="" data-repo="${esc(r.name)}">
+        <span class="rt">
+          <b>${esc(r.name)}</b>
+          ${r.description ? `<span class="rd">${esc(r.description)}</span>` : ""}
+          <span class="rm">${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)} · ` : ""}${ago(r.pushed_at)}</span>
+          <span class="go">▸ Learn more</span>
+        </span>
+      </a>`).join("") : "<p>No matching projects.</p>";
+    fillShots($("repos"));
   }
   $("q").oninput = render;
   $("langs").onclick = e => { const l = e.target.dataset.lang; if (l != null) { $("q").value = l; render(); } };
@@ -373,6 +385,7 @@
       d.querySelectorAll("#readme a[href]").forEach(el => { const v = el.getAttribute("href"); if (!/^(https?:|mailto:|#)/.test(v)) el.href = new URL(v, blob).href; });
       document.title = r.name;
       fillShots(d);
+      typeScreen(d.querySelector(".screen"));
       counter("p-" + r.name, once("p-" + r.name)).then(n => { const el = $("p-views"); if (el) el.textContent = n == null ? "?" : n.toLocaleString(); });
     } catch (e) {
       d.innerHTML = `<p class="crumbs"><a href="#">Home</a> ▸ Not found</p><p>Couldn't load this project (${esc(e.message)}). <a href="https://github.com/${USER}/${esc(name)}">Try it on GitHub</a>.</p>`;
@@ -406,6 +419,19 @@
     }
     return out;
   }
+
+  // Type commands character by character; their output appears in one go, like a real terminal
+  function typeScreen(screen) {
+    let t = 0.9; // after the CRT has warmed up
+    screen.querySelectorAll(".ln").forEach(ln => {
+      const isCmd = ln.firstElementChild?.tagName === "EM" && ln.textContent.startsWith(">");
+      const n = Math.max(1, ln.textContent.length);
+      const dur = isCmd && ln.textContent.trim().length > 1 ? n * 0.055 : 0.01;
+      ln.style.animation = `type ${dur}s steps(${isCmd ? n : 1}) ${t}s backwards`;
+      t += dur + (isCmd ? 0.25 : 0.12);
+    });
+  }
+  typeScreen(document.querySelector("#home .screen"));
 
   function fillShots(root) {
     root.querySelectorAll("img.shot[data-repo]").forEach(async img => {
@@ -470,6 +496,11 @@
       $("langs").innerHTML = Object.keys(langs).sort((a, b) => langs[b] - langs[a]).slice(0, 9)
         .map(l => `<a href="#projects" data-lang="${esc(l)}">${esc(l)}</a>`).join("");
       $("s-repos").textContent = repos.length;
+      const totalCommits = Object.entries(counts).filter(([n]) => repos.some(r => r.name === n)).reduce((t, [, c]) => t + c, 0);
+      $("s-commits").textContent = totalCommits ? totalCommits.toLocaleString() : "–";
+      // Year of the first commit (saved by the hourly job); until then, the oldest project's creation date
+      const first = (await snapshot).firstCommit || repos.map(r => r.created_at).sort()[0];
+      $("s-since").textContent = first ? new Date(first).getFullYear() : "–";
       $("s-push").textContent = repos[0] ? ago(repos[0].pushed_at).replace(/ (\w)\w*s? ago/, "$1 ago") : "never";
       if ($("langs").innerHTML) $("langs").insertAdjacentHTML("afterbegin", '<b>Built with:</b><a href="#projects" data-lang="">All</a>');
       render();

@@ -34,7 +34,13 @@ for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
   const r = await fetch(`${API}/repos/${USER}/${name}/commits?per_page=1`, { headers: { ...headers, Accept: "application/vnd.github+json" } });
   if (!r.ok) { out.commitCounts[name] = 0; continue; } // 409 = empty repo
   const last = (r.headers.get("link") || "").match(/[?&]page=(\d+)>; rel="last"/);
-  out.commitCounts[name] = last ? +last[1] : (await r.json()).length;
+  const total = last ? +last[1] : (await r.json()).length;
+  out.commitCounts[name] = total;
+  // The commit on the last page is the repo's oldest; keep the earliest across all repos
+  const oldest = await fetch(`${API}/repos/${USER}/${name}/commits?per_page=1&page=${total}`, { headers: { ...headers, Accept: "application/vnd.github+json" } })
+    .then(x => x.ok ? x.json() : []).catch(() => []);
+  const when = oldest[0]?.commit?.author?.date;
+  if (when && (!out.firstCommit || when < out.firstCommit)) out.firstCommit = when;
 }
 out.savedAt = new Date().toISOString();
 writeFileSync("data.json", JSON.stringify(out));

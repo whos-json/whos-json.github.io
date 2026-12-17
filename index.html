@@ -362,7 +362,7 @@
   </div>
 
   <div class="find">
-    <form onsubmit="event.preventDefault()" role="search">
+    <form id="search" role="search">
       <label for="q">Search projects:</label>
       <input id="q" type="search" placeholder="name or language">
       <button type="submit">Search</button>
@@ -428,9 +428,9 @@
   const monthAgo = Date.now() - 30 * 864e5;
   function render() {
     const q = $("q").value.trim().toLowerCase();
-    const list = repos.filter(r => !q || r.name.toLowerCase().includes(q) || (r.language || "").toLowerCase().includes(q));
+    const list = repos.filter(r => !q || [r.name, r.language, r.description, ...(r.topics || [])].some(t => (t || "").toLowerCase().includes(q)));
     $("langs").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.lang.toLowerCase() === q));
-    $("count").textContent = q ? `${list.length} project${list.length === 1 ? "" : "s"} match "${$("q").value.trim()}"` : "";
+    $("count").textContent = q ? `${list.length} project${list.length === 1 ? " matches" : "s match"} "${$("q").value.trim()}"` : "";
     $("listcount").textContent = `${list.length} of ${repos.length}`;
     $("repos").innerHTML = list.length ? list.map(r => `
       <a class="repo" href="${page(r.name)}">
@@ -445,6 +445,8 @@
     fillShots($("repos"));
   }
   $("q").oninput = render;
+  // Search sits in the footer but filters the list up the page: show the results (from a project page too)
+  $("search").onsubmit = e => { e.preventDefault(); render(); location.hash === "#projects" ? $("projects").scrollIntoView() : location.hash = "#projects"; };
   // List / grid toggle, remembered between visits
   const setView = v => {
     $("repos").classList.toggle("grid", v === "grid");

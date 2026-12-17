@@ -539,6 +539,11 @@
       d.querySelectorAll("#readme a[href]").forEach(el => { const v = el.getAttribute("href"); if (!/^(https?:|mailto:|#)/.test(v)) el.href = new URL(v, blob).href; });
       document.title = r.name;
       fillShots(d);
+      // README pictures arrive over the "modem" too; a broken one is shown as-is rather than staying hidden
+      d.querySelectorAll("#readme img").forEach(img => {
+        img.style.clipPath = "inset(0 0 100% 0)";
+        if (img.complete && img.naturalWidth) dialup(img); else { img.onload = () => dialup(img); img.onerror = () => img.style.clipPath = ""; }
+      });
       typeScreen(d.querySelector(".screen"));
       counter("p-" + r.name, once("p-" + r.name)).then(n => { const el = $("p-views"); if (el) el.textContent = n == null ? "?" : n.toLocaleString(); });
     } catch (e) {
@@ -558,7 +563,7 @@
   // Images arrive like on a 56k modem: each starts at its own moment, then paints top to bottom
   // in uneven chunks, sometimes stalling mid-image.
   async function dialup(img) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return img.classList.add("in");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { img.style.clipPath = ""; return img.classList.add("in"); }
     await sleep(Math.random() * 1800);
     for (let shown = 0; shown < 100; ) {
       shown = Math.min(100, shown + 4 + Math.random() * 22);

@@ -48,7 +48,8 @@
   .tabs a { flex: 1; text-align: center; padding: 5px 4px 3px; font-size: 13px; color: #000; text-decoration: none;
     background: linear-gradient(#fff, #d8d8d8 60%, #c4c4c4); border: 1px solid #888; border-bottom: 0; border-radius: 7px 7px 0 0; }
   .tabs a:hover { background: linear-gradient(#fff, #e6e6e6); }
-  .tabs a.on { background: linear-gradient(#f4f4f4, #b8b8b8); }
+  /* Selected tab: white and joined to the page, like apple.com c. 2000 */
+  .tabs a.on { background: #fff; font-weight: bold; position: relative; top: 1px; padding-bottom: 4px; }
   .sub { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 2px 8px; padding: 3px 6px; font-size: 11px;
     background: linear-gradient(#f8f8f8, #e0e0e0); border-bottom: 1px solid #aaa; min-height: 21px; }
   .sub b { font-weight: normal; color: #666; } .sub a + a::before { content: "|"; color: #999; margin-right: 8px; }
@@ -192,7 +193,11 @@
   .langkey { font-size: 11px; color: #444; text-align: left; }
   .langkey span { margin-right: 8px; white-space: nowrap; }
   .box { border: 1px solid #aaa; margin-top: 16px; }
-  .box > h3 { margin: 0; padding: 2px 8px; font: 12px var(--ui); background: linear-gradient(#f8f8f8, #d8d8d8); border-bottom: 1px solid #aaa; }
+  /* Box headers as Platinum title bars: pinstripes with the title on a plain patch in the middle */
+  .box { border-color: #333; box-shadow: 1px 1px 0 #000; }
+  .box > h3 { margin: 0; padding: 2px 8px; font: 12px/16px var(--ui); text-align: center; border-bottom: 1px solid #333;
+    background: repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 4px / 100% 10px no-repeat, #ddd; }
+  .box > h3 span { background: #ddd; padding: 0 8px; }
   .box .in { padding: 8px 10px; }
   .files { list-style: none; margin: 0; padding: 0; columns: 2; font-size: 12px; }
   .files li { padding: 1px 0; break-inside: avoid; }
@@ -228,7 +233,7 @@
       repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 3px / 100% 8px no-repeat,
       #ddd;
     box-shadow: inset 1px 1px #fff, inset -1px -1px #999, 1px 1px 0 #000; } /* Platinum: hard 1px drop shadow, no blur */
-  .big-shot { margin: 14px 0 4px; padding: 20px 6px 6px;
+  .big-shot { margin: 14px 0 4px; padding: 20px 6px 6px; object-fit: contain; /* show whole logos, not a cropped corner */
     background:
       linear-gradient(135deg, #fff, #aaa) 9px 5px / 10px 10px no-repeat,
       linear-gradient(#444, #444) 8px 4px / 12px 12px no-repeat,
@@ -498,11 +503,11 @@
               `<span><i class="dot" style="background:${LANG[l] || "#888"}"></i>${esc(l)} ${Math.round(n / total * 100)}%</span>`).join("")}</div>` : "<p>None detected</p>"}
           </div>
         </div>
-        ${readme ? `<div class="box"><h3>Read Me</h3><div class="in readme" id="readme">${readme}</div></div>` : ""}
-        ${Array.isArray(files) && files.length ? `<div class="box"><h3>Files</h3><div class="in"><ul class="files">${files
+        ${readme ? `<div class="box"><h3><span>Read Me</span></h3><div class="in readme" id="readme">${readme}</div></div>` : ""}
+        ${Array.isArray(files) && files.length ? `<div class="box"><h3><span>Files</span></h3><div class="in"><ul class="files">${files
           .sort((a, b) => (a.type === "dir") === (b.type === "dir") ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1)
           .map(f => `<li>${f.type === "dir" ? "📁" : "📄"} <a href="${esc(f.html_url)}">${esc(f.name)}</a></li>`).join("")}</ul></div></div>` : ""}
-        ${commits.length ? `<div class="box"><h3>Recent Changes</h3><div class="in"><ul class="commits">${commits.map(k =>
+        ${commits.length ? `<div class="box"><h3><span>Recent Changes</span></h3><div class="in"><ul class="commits">${commits.map(k =>
           `<li><a href="${esc(k.html_url)}">${esc(k.commit.message.split("\n")[0])}</a><time>${ago(k.commit.author.date)}</time></li>`).join("")}</ul></div></div>` : ""}
         ${ring(r.name, list.filter(x => !x.fork && x.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()))}`;
       // README links and images written as relative paths need the repo's own base
@@ -670,7 +675,7 @@
           <span class="when">${counts[r.name] ? `${counts[r.name].toLocaleString()} commits · ` : ""}Updated ${ago(r.pushed_at)}</span>
           <span class="langs" data-langs="${esc(r.name)}"></span>
           <p>${esc(r.description) || ""}</p>
-          <span class="go">View project</span>
+          <span class="go">▸ Learn more</span>
         </a>`).join("");
       ranked.slice(0, 3).forEach(async r => {
         const l = await langsFor(r), total = Object.values(l).reduce((a, b) => a + b, 0);

@@ -1,0 +1,41 @@
+name: Refresh GitHub data
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly, off the top of the hour when GitHub's scheduler is busiest
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+    paths-ignore: [data.json] # don't retrigger on our own commit
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/build-data.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: whos-json
+      - name: Commit if changed
+        run: |
+          # savedAt always changes, so compare everything except it
+          if git show HEAD:data.json >/dev/null 2>&1 && \
+             diff <(git show HEAD:data.json | jq -S 'del(.savedAt)') <(jq -S 'del(.savedAt)' data.json) >/dev/null; then
+            echo "No changes"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Refresh GitHub data"
+          git push

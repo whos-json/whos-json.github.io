@@ -1,0 +1,33 @@
+// Saves every GitHub API answer the site needs into data.json, keyed exactly as index.html's get() asks for them.
+// Run by .github/workflows/data.yml; locally: node scripts/build-data.mjs  (MAX_REPOS=3 to stay under the anonymous limit)
+import { writeFileSync } from "node:fs";
+
+const USER = process.env.GH_USER || "whos-json";
+const API = "https://api.github.com";
+const HTML = "application/vnd.github.html+json";
+const headers = { "User-Agent": "portfolio-data", ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) };
+
+const out = {};
+async function save(url, accept = "") {
+  const r = await fetch(url, { headers: { ...headers, Accept: accept || "application/vnd.github+json" } });
+  if (r.status === 404 || r.status === 409) return (out[accept + url] = false), null; // missing README / empty repo
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  const body = await r.text();
+  out[accept + url] = body;
+  return body;
+}
+
+await save(`${API}/users/${USER}`);
+const repos = JSON.parse(await save(`${API}/users/${USER}/repos?per_page=100&sort=pushed`)).filter(r => !r.fork);
+for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
+  const base = `${API}/repos/${USER}/`;
+  await Promise.all([
+    save(base + name + "/languages"),
+    save(base + name + "/commits?per_page=6"),
+    save(base + name + "/readme", HTML),
+    save(base + name + "/contents"),
+  ]);
+}
+out.savedAt = new Date().toISOString();
+writeFileSync("data.json", JSON.stringify(out));
+console.log(`data.json: ${Object.keys(out).length - 1} responses for ${repos.length} repos`);

@@ -22,12 +22,22 @@ await save(`${API}/users/${USER}/events/public?per_page=30`); // recent activity
 const repos = JSON.parse(await save(`${API}/users/${USER}/repos?per_page=100&sort=pushed`)).filter(r => !r.fork);
 for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
   const base = `${API}/repos/${USER}/`;
+  // One repo failing (rate limit, DMCA block, 5xx) skips that repo instead of stopping the whole refresh
   await Promise.all([
     save(base + name + "/languages"),
     save(base + name + "/commits?per_page=6"),
     save(base + name + "/readme", HTML),
     save(base + name + "/contents"),
-  ]);
+  ]).catch(e => console.warn(`skipped ${name}: ${e.message}`));
+}
+// First real README picture per repo, so home-page thumbnails don't need the heavy READMEs file
+out.readmeImages = {};
+for (const { name, default_branch } of repos) {
+  for (const [, src] of String(out[`${HTML}${API}/repos/${USER}/${name}/readme`] || "").matchAll(/<img[^>]+src="([^"]+)"/g))
+    if (!/shields\.io|badge|\.svg/i.test(src)) {
+      out.readmeImages[name] = new URL(src.replace(/&amp;/g, "&"), `https://raw.githubusercontent.com/${USER}/${name}/${default_branch}/`).href;
+      break;
+    }
 }
 // Commit totals: ask for one commit per page; the "last" page number in the Link header is the total
 out.commitCounts = {};

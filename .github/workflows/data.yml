@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: refresh-data
-  cancel-in-progress: true
+  cancel-in-progress: false # a cancelled run mid-commit would lose that hour's data
 
 jobs:
   refresh:
@@ -50,4 +50,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh GitHub data"
+          git pull --rebase -X theirs   # someone pushed during the run; keep our fresh data files
           git push

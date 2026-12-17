@@ -123,6 +123,17 @@
   .repo .go { font-size: 11px; font-weight: bold; color: #0000ee; text-decoration: underline; }
   .repo:hover .go, .repo:hover b { text-decoration: underline; }
   @media (max-width: 560px) { #repos { grid-template-columns: 1fr; } }
+  /* View switcher: Mac OS 8 style bevelled toggle buttons */
+  .listbar .views { flex: 0 0 auto; display: flex; gap: 0; margin: 0; padding: 2px 4px; background: #f2f0c8; }
+  .views button { font: 13px/1 var(--ui); width: 24px; height: 20px; padding: 0; border: 1px solid #777; background: linear-gradient(#fff, #ddd); color: #333; }
+  .views button + button { border-left: 0; }
+  .views button[aria-pressed="true"] { background: linear-gradient(#aaa, #ccc); box-shadow: inset 1px 1px 2px rgba(0,0,0,.4); color: #000; }
+  /* Grid (icon) view: picture over name, like a Finder window */
+  #repos.grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 14px; margin-top: 12px; }
+  #repos.grid .repo { grid-template-columns: 1fr; border: 0; padding: 6px; text-align: center; gap: 8px; }
+  #repos.grid .repo .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  #repos.grid .rd, #repos.grid .go { display: none; }
+  #repos.grid .rt { align-items: center; }
 
   /* Footer search */
   .find { text-align: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #999; font-size: 11px; }
@@ -241,7 +252,8 @@
 
   <div class="promos" id="promos"></div>
 
-  <div class="news listbar" id="projects"><b>All Projects</b><span id="listcount"></span></div>
+  <div class="news listbar" id="projects"><b>All Projects</b><span id="listcount"></span>
+    <span class="views" role="group" aria-label="View as"><button type="button" data-view="list" title="View as list" aria-label="List view">☰</button><button type="button" data-view="grid" title="View as icons" aria-label="Grid view">▦</button></span></div>
   <div id="repos"><p>Connecting to GitHub…</p></div>
 
   </div>
@@ -325,6 +337,14 @@
     fillShots($("repos"));
   }
   $("q").oninput = render;
+  // List / grid toggle, remembered between visits
+  const setView = v => {
+    $("repos").classList.toggle("grid", v === "grid");
+    document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+    try { localStorage.setItem("view", v); } catch {}
+  };
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+  setView((() => { try { return localStorage.getItem("view"); } catch {} })() === "grid" ? "grid" : "list");
   $("langs").onclick = e => { const l = e.target.dataset.lang; if (l != null) { $("q").value = l; render(); } };
 
   // Visit counts: Abacus, a free no-signup counter (abacus.jasoncameron.dev).

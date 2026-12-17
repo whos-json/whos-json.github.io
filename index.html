@@ -56,7 +56,7 @@
   .sub a.on { color: #0000ee; } .sub a { color: #000; text-decoration: none; } .sub a:hover { text-decoration: underline; }
 
   /* Hero: wordmark and tagline on the left, translucent computer on the right */
-  .hero { display: grid; grid-template-columns: 1fr 42%; gap: 16px; align-items: end; margin-top: 30px; }
+  .hero { display: grid; grid-template-columns: 1fr 42%; gap: 16px; align-items: end; margin-top: 60px; }
   .name { margin: 0 0 18px 6px; font: clamp(46px, 11vw, 80px)/0.95 var(--serif);
     letter-spacing: -0.045em; font-weight: 400; overflow-wrap: anywhere;
     transform: scaleX(.88); transform-origin: left; font-feature-settings: "kern", "liga"; }
@@ -84,9 +84,9 @@
   @keyframes blink { 50% { opacity: 0; } }
   .cur.typing { animation: none; } /* solid while typing, like a real terminal */
   @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
-  .stamp { text-align: right; font-size: 11px; color: #666; margin: 18px 0 4px; }
+  .stamp { text-align: right; font-size: 11px; color: #666; margin: 52px 0 8px; }
 
-  .about { margin: 20px 8px 0; font: 18px/1.45 var(--serif); color: #333; max-width: 34em; } /* Apple's 1999 copy was set in Apple Garamond */
+  .about { margin: 36px 8px 0; font: 15px/1.5 var(--serif); color: #333; max-width: 38em; } /* Apple's 1999 copy was set in Apple Garamond */
   /* Hot news bar */
   .news { display: flex; border: 1px solid #555; font-weight: bold; font-size: 12px; }
   .news b { background: #9b9a6c; color: #fff; padding: 3px 12px; white-space: nowrap; }
@@ -95,8 +95,8 @@
   .news a:hover { text-decoration: underline; }
 
   /* Three featured promos */
-  .promos { display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px 0; padding-bottom: 12px; border-bottom: 1px solid #999; }
-  .promo { padding: 4px 10px; text-align: center; text-decoration: none; color: #000; border-left: 1px solid #aaa;
+  .promos { display: grid; grid-template-columns: repeat(3, 1fr); margin: 28px 0 0; padding-bottom: 40px; border-bottom: 1px solid #999; }
+  .promo { padding: 4px 18px; text-align: center; text-decoration: none; color: #000; border-left: 1px solid #aaa;
     display: flex; flex-direction: column; gap: 4px; min-height: 140px; }
   .promo:first-child { border-left: 0; }
   .promo .big { font: 36px/1 var(--serif); color: var(--c); }
@@ -117,7 +117,7 @@
   /* Full list */
   h2 { letter-spacing: -0.02em; font: 28px var(--serif); margin: 18px 0 4px; }
   /* Project list, in the style of a 1999 product listing: thumbnail, bold name, grey copy, "Learn more" */
-  .listbar { margin-top: 18px; } .listbar span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
+  .listbar { margin-top: 64px; } .listbar span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
   #repos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 4px; }
   .repo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 6px; border-bottom: 1px dotted #999; text-decoration: none; color: #000; }
   .repo:hover { background: #ffffcc; } /* classic yellow row highlight */
@@ -127,7 +127,7 @@
   @keyframes newblink { 50% { color: #ff0; } }
   @media (prefers-reduced-motion: reduce) { .new { animation: none; } }
   /* House ads: a full-width banner rotating through the projects, like a 1998 ad network slot */
-  .adslot { margin: 22px 0 0; text-align: center; }
+  .adslot { margin: 56px 0 0; text-align: center; }
   .adslot small { display: block; font: 9px var(--ui); color: #999; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 2px; }
   .ad { position: relative; display: flex; align-items: center; gap: 12px; height: 72px; padding: 6px 14px 6px 6px; box-shadow: 2px 2px 0 #000; overflow: hidden; color: #fff; text-decoration: none;
     border: 2px solid #000; text-align: left;
@@ -164,7 +164,7 @@
   #repos.grid .rt { align-items: center; }
 
   /* Footer search */
-  .find { text-align: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #999; font-size: 11px; }
+  .find { text-align: center; margin-top: 80px; padding-top: 28px; border-top: 1px solid #999; font-size: 11px; }
   .find form { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
   .find input { width: 190px; font: 12px var(--ui); border: 1px solid #888; padding: 2px 4px;
     box-shadow: inset 1px 1px 2px rgba(0,0,0,.2); }
@@ -178,7 +178,7 @@
   .cbox dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 14px; margin: 0; padding: 14px 16px; font-size: 12px; }
   .cbox dt { font-weight: bold; color: #444; } .cbox dd { margin: 0; }
   /* Contribution calendar: a sunken Platinum field of bevelled cells, like a Mac OS 8 control panel */
-  .cal { margin-top: 22px; }
+  .cal { margin-top: 64px; }
   .cal .news span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
   .cal-scroll { overflow-x: auto; margin-top: 8px; padding: 6px 10px 10px; background: #e6e6e6; border: 1px solid; border-color: #888 #fff #fff #888; box-shadow: inset 1px 1px #bbb; }
   .cal-grid { display: grid; grid-template-rows: 14px repeat(7, 8px); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; width: 100%; }

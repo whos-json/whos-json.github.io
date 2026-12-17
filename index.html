@@ -160,16 +160,20 @@
   .cbox .news { margin: 0; border: 0; border-bottom: 1px solid #bbb; }
   .cbox dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 14px; margin: 0; padding: 14px 16px; font-size: 12px; }
   .cbox dt { font-weight: bold; color: #444; } .cbox dd { margin: 0; }
-  /* Contribution calendar: GitHub's year of squares, drawn as bevelled pixels in CRT greens */
+  /* Contribution calendar: a sunken Platinum field of bevelled cells, like a Mac OS 8 control panel */
   .cal { margin-top: 22px; }
   .cal .news span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
-  .cal-scroll { overflow-x: auto; padding: 10px 2px 2px; }
-  .cal-grid { display: grid; grid-template-rows: 12px repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 2px; width: max-content; margin: 0 auto; }
-  .cal-grid b { grid-row: 1; font: 9px/12px var(--ui); color: #777; white-space: nowrap; }
-  .cal-grid i, .cal-key i { display: block; width: 9px; height: 9px; border: 1px solid rgba(0,0,0,.25); box-shadow: inset 1px 1px rgba(255,255,255,.35); }
-  .l0 { background: #ececec; } .l1 { background: #b7e4c0; } .l2 { background: #6cc788; } .l3 { background: #2f9b55; } .l4 { background: #145c2e; }
+  .cal-scroll { overflow-x: auto; margin-top: 8px; padding: 6px 10px 10px; background: #e6e6e6; border: 1px solid; border-color: #888 #fff #fff #888; box-shadow: inset 1px 1px #bbb; }
+  .cal-grid { display: grid; grid-template-rows: 14px repeat(7, 8px); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; width: 100%; }
+  .cal-grid b { grid-row: 1; font: 10px/14px var(--ui); color: #555; white-space: nowrap; }
+  .cal-grid i, .cal-key i { display: block; border: 1px solid #777; box-shadow: inset 1px 1px rgba(255,255,255,.6), inset -1px -1px rgba(0,0,0,.15); }
+  .cal-key i { display: inline-block; width: 9px; height: 9px; }
+  .l0 { background: #fff; border-color: #aaa !important; } .l1 { background: #b7e4c0; } .l2 { background: #6cc788; } .l3 { background: #2f9b55; } .l4 { background: #145c2e; }
+  .cal-grid:not(.on) i { background: #fff; border-color: #aaa; }
+  .cal-grid.on i { animation: calon 0s var(--d) steps(1) backwards; }
+  @keyframes calon { from { background: #fff; border-color: #aaa; } }
+  @media (prefers-reduced-motion: reduce) { .cal-grid i { animation: none !important; } }
   .cal-key { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin: 6px 2px 0; font-size: 10px; color: #777; }
-  .cal-key i { display: inline-block; }
   /* 90s footer furniture */
   /* Footer, laid out like apple.com c. 1999: search, link row, then small grey fine print */
   .find label { align-self: center; color: #444; }
@@ -692,8 +696,16 @@
   }
 
   // Contribution calendar from the hourly snapshot (GitHub only gives it to signed-in requests)
-  function drawCalendar(cal, total) {
+  function drawCalendar(cal) {
     if (!cal?.weeks?.length) return;
+    // Start at the week of this year's first contribution, so the chart isn't padded with empty weeks
+    const t0 = Date.parse(cal.start + "T00:00:00Z"), days = cal.weeks.flat();
+    const year = new Date(t0 + (days.length - 1) * 864e5).getUTCFullYear();
+    let dropped = 0, wk = 0;
+    const firstHit = days.findIndex((n, i) => n && new Date(t0 + i * 864e5).getUTCFullYear() === year);
+    if (firstHit > 0) for (let acc = 0; wk < cal.weeks.length && acc + cal.weeks[wk].length <= firstHit; wk++) acc += cal.weeks[wk].length, dropped = acc;
+    cal = { start: new Date(t0 + dropped * 864e5).toISOString().slice(0, 10), weeks: cal.weeks.slice(wk) };
+    const total = cal.weeks.flat().reduce((a, b) => a + b, 0), label = `${total.toLocaleString()} contributions in ${year}`;
     const max = Math.max(1, ...cal.weeks.flat()), start = new Date(cal.start + "T00:00:00Z");
     const lvl = n => n ? Math.min(4, Math.ceil(n / max * 4)) : 0;
     let html = "", day = 0, lastMonth = -1;
@@ -707,16 +719,18 @@
       const offset = wi === 0 ? first.getUTCDay() : 0; // the first week can start mid-week
       w.forEach((n, di) => {
         const d = new Date(start.getTime() + (day + di) * 864e5).toLocaleDateString("en", { dateStyle: "medium", timeZone: "UTC" });
-        html += `<i class="l${lvl(n)}" style="grid-column:${col};grid-row:${di + offset + 2}" title="${n} contribution${n === 1 ? "" : "s"} on ${d}"></i>`;
+        html += `<i class="l${lvl(n)}" style="grid-column:${col};grid-row:${di + offset + 2};--d:${wi * 45 + di * 12}ms" title="${n} contribution${n === 1 ? "" : "s"} on ${d}"></i>`;
       });
       day += w.length;
     });
     $("cal-grid").innerHTML = html;
-    $("cal-grid").setAttribute("aria-label", `${total.toLocaleString()} contributions in the last year`);
-    $("cal-total").textContent = `${total.toLocaleString()} contributions in the last year`;
+    $("cal-grid").setAttribute("aria-label", label);
+    $("cal-total").textContent = label;
     $("cal").hidden = false;
+    // Light the squares up week by week, like a progress meter, the first time the chart scrolls into view
+    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { $("cal-grid").classList.add("on"); io.disconnect(); } }, { threshold: .4 }).observe($("cal-grid"));
   }
-  snapshot.then(s => drawCalendar(s.calendar, s.contributions ?? s.calendar?.weeks.flat().reduce((a, b) => a + b, 0)));
+  snapshot.then(s => drawCalendar(s.calendar));
 
   // "Copy share link": copies the project's share-page address (its own link preview); without clipboard access it just opens it
   document.addEventListener("click", e => {

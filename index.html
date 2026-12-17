@@ -755,7 +755,8 @@
       const offset = wi === 0 ? first.getUTCDay() : 0; // the first week can start mid-week
       w.forEach((n, di) => {
         const d = new Date(start.getTime() + (day + di) * 864e5).toLocaleDateString("en", { dateStyle: "medium", timeZone: "UTC" });
-        html += `<i class="l${lvl(n)}" style="grid-column:${col};grid-row:${di + offset + 2};--d:${wi * 45 + di * 12}ms" title="${n} contribution${n === 1 ? "" : "s"} on ${d}"></i>`;
+        const pass = [0, 4, 2, 5, 1, 6, 3][di + offset]; // interlaced-GIF reveal order (sparse rows first)
+        html += `<i class="l${lvl(n)}" style="grid-column:${col};grid-row:${di + offset + 2};--d:${pass * 170 + wi * 4}ms" title="${n} contribution${n === 1 ? "" : "s"} on ${d}"></i>`;
       });
       day += w.length;
     });

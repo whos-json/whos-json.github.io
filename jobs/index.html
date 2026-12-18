@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Dashboard</title>
+<style>body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+.box{text-align:center;max-width:460px;padding:24px}a{color:#58a6ff}h2{margin:0 0 12px}</style></head>
+<body><div class="box">
+<h2>&#128014; Job Dashboard</h2>
+<p id="m">Connecting&#8230;</p>
+</div>
+<script>
+var RAW = "https://raw.githubusercontent.com/whos-json/whos-json.github.io/main/jobs/tunnel_url.txt";
+function go(u) { location.replace(u); }
+function offline() {
+  document.getElementById("m").innerHTML =
+    "Dashboard server not reachable yet.<br><br>On this PC: <a href='http://127.0.0.1:8097/'>http://127.0.0.1:8097/</a>" +
+    "<br><br>The keepalive task restarts server + tunnel within a minute &#8212; refresh this page.";
+}
+fetch(RAW + "?t=" + Date.now())
+  .then(function (r) { return r.text(); })
+  .then(function (t) {
+    t = (t || "").trim();
+    if (/^https:\/\/[a-z0-9.-]+\.trycloudflare\.com/.test(t)) { go(t); } else { localProbe(); }
+  })
+  .catch(localProbe);
+function localProbe() {
+  fetch("http://127.0.0.1:8097/health")
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok) { go("http://127.0.0.1:8097/"); } else { offline(); } })
+    .catch(offline);
+}
+</script>
+</body></html>

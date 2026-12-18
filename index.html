@@ -801,7 +801,7 @@
   get(REPOS_URL)
     .then(r => r.json())
     .then(async data => {
-      repos = data.filter(r => !r.fork && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
+      repos = data.filter(r => !r.fork && r.name !== "job-hunt-dashboard" && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
       const latest = [...repos].sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at))[0];
       if (latest) { $("headline").textContent = `${latest.name} updated: ${latest.description || "new commits pushed"}`; $("headline").href = page(latest.name); }
       // Featured: most commits when the hourly job has counted them, otherwise most recently updated

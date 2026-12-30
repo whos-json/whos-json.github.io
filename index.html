@@ -17,12 +17,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=VT323&display=swap">
 <title>justin</title>
+<script>try { document.documentElement.dataset.flavor = localStorage.getItem("flavor") || "Blueberry"; } catch {}</script>
 <style>
   :root {
     /* Apple Garamond look: EB Garamond, tightened */
     --serif: "Apple Garamond", "EB Garamond", Garamond, "Times New Roman", serif;
     --ui: "Lucida Grande", Geneva, Verdana, Arial, sans-serif; /* Apple's own stack c. 2000: Windows visitors got Verdana */
+    --f: #0f6c88; --hue: 0deg; /* Blueberry; the other 1999 iMac flavors below. --f carries white text, so keep it dark */
   }
+  [data-flavor="Strawberry"] { --f: #b02544; --hue: 158deg; }
+  [data-flavor="Lime"] { --f: #3f7212; --hue: -98deg; }
+  [data-flavor="Tangerine"] { --f: #a84a06; --hue: -166deg; }
+  [data-flavor="Grape"] { --f: #5a35a0; --hue: 76deg; }
   * { box-sizing: border-box; }
   /* Retro cursors: pixel bitmaps in the classic Mac style (arrow; pointing hand on links) */
   html, body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='17' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h1v1h-1zM0 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM0 10h1v1h-1zM6 10h5v1h-5zM0 11h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM0 13h2v1h-2zM4 13h1v1h-1zM7 13h1v1h-1zM0 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM6 16h2v1h-2z'/%3E%3Cpath fill='%23fff' d='M1 2h1v1h-1zM1 3h2v1h-2zM1 4h3v1h-3zM1 5h4v1h-4zM1 6h5v1h-5zM1 7h6v1h-6zM1 8h7v1h-7zM1 9h8v1h-8zM1 10h5v1h-5zM1 11h2v1h-2zM4 11h2v1h-2zM1 12h1v1h-1zM5 12h2v1h-2zM5 13h2v1h-2zM6 14h2v1h-2zM6 15h2v1h-2z'/%3E%3C/svg%3E") 0 0, auto; }
@@ -37,11 +43,32 @@
       linear-gradient(90deg, #f0f0f0, #c4c4c4); box-shadow: inset 1px 1px #fff, inset -1px -1px #8a8a8a; }
   ::-webkit-scrollbar-button:single-button { height: 16px; background: linear-gradient(#f2f2f2, #c8c8c8); border: 1px solid #777; }
   ::-webkit-scrollbar-corner { background: #dcdcdc; }
-  body { margin: 0; background: #fff; color: #000; font: 13px/1.4 var(--ui); }
+  /* The desktop: a dithered pattern in the chosen iMac flavor */
+  body { margin: 0; color: #000; font: 13px/1.4 var(--ui);
+    background-color: color-mix(in srgb, var(--f) 62%, #fff);
+    background-image: linear-gradient(45deg, var(--dot) 25%, transparent 25% 75%, var(--dot) 75%), linear-gradient(45deg, var(--dot) 25%, transparent 25% 75%, var(--dot) 75%);
+    background-size: 4px 4px; background-position: 0 0, 2px 2px; --dot: color-mix(in srgb, var(--f) 78%, #fff); }
   /* Classic browser links: underlined, #0000EE unvisited, #551A8B visited, instant (no transitions) */
   a { color: #0000ee; text-decoration: underline; transition: none; } a:visited { color: #551a8b; }
   a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid #6af; outline-offset: 1px; }
-  .page { max-width: 640px; margin: 0 auto; padding: 0 12px 20px; }
+  /* Mac OS 8 menu bar: flavor picker on the left, clock on the right */
+  .menubar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 12px; font-size: 12px;
+    background: linear-gradient(#fff, #ddd); border-bottom: 1px solid #000; }
+  .menubar .lead { margin-right: 6px; }
+  .menubar .stamp { margin: 0 0 0 auto; font-size: 12px; color: #000; white-space: nowrap; }
+  .flavor { width: 24px; height: 24px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  .flavor::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.55);
+    background: radial-gradient(circle at 35% 28%, #fff 0 12%, transparent 45%), var(--c); }
+  .flavor[aria-pressed="true"]::before { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #000; }
+  #flavor-name { margin-left: 6px; font-weight: bold; }
+  html { scroll-padding-top: 34px; } /* keep jumped-to headings clear of the menu bar */
+  /* The site itself: one Platinum window on the desktop */
+  .window { max-width: 800px; margin: 26px auto 56px; background: #ddd; border: 1px solid #000; padding: 0 5px 5px;
+    box-shadow: inset 1px 1px #fff, inset -1px -1px #999, 2px 2px 0 #000; }
+  .titlebar { display: flex; align-items: center; justify-content: center; height: 22px; font: bold 12px var(--ui); position: relative; background: repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 5px / 100% 12px no-repeat, #ddd; }
+  .titlebar::before { content: ""; position: absolute; left: 5px; top: 5px; width: 12px; height: 12px; border: 1px solid #444; background: linear-gradient(135deg, #fff, #aaa); box-shadow: 0 0 0 3px #ddd; }
+  .titlebar span { background: #ddd; padding: 0 10px; max-width: 75%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .page { background: #fff; border: 1px solid #000; padding: 0 18px 20px; }
 
   /* Tab bar: brushed-grey tabs with a stripe of sub links below */
   .tabs { display: flex; gap: 2px; padding-top: 8px; border-bottom: 1px solid #888; }
@@ -56,8 +83,8 @@
   .sub a.on { color: #0000ee; } .sub a { color: #000; text-decoration: none; } .sub a:hover { text-decoration: underline; }
 
   /* Hero: wordmark and tagline on the left, translucent computer on the right */
-  .hero { display: grid; grid-template-columns: 1fr 42%; gap: 16px; align-items: end; margin-top: 60px; }
-  .name { margin: 0 0 18px 6px; font: clamp(46px, 11vw, 80px)/0.95 var(--serif);
+  .hero { display: grid; grid-template-columns: 1fr 42%; gap: 16px; align-items: end; margin-top: 44px; }
+  .name { margin: 0 0 .28em 6px; font: clamp(84px, 20vw, 156px)/0.85 var(--serif);
     letter-spacing: -0.045em; font-weight: 400; overflow-wrap: anywhere;
     transform: scaleX(.88); transform-origin: left; font-feature-settings: "kern", "liga"; }
   .tag { font-family: var(--serif); padding: 0 0 6px 8px; }
@@ -69,7 +96,7 @@
   .mac { position: relative; }
   .mac::before { content: ""; position: absolute; z-index: 0; left: 14.9%; top: 14.8%; width: 70.1%; height: 53%;
     background: radial-gradient(ellipse 60% 50% at 40% 35%, #3a4240, #151a19 70%, #0b0e0d); } /* switched-off CRT */
-  .photo { display: block; width: 100%; height: auto; position: relative; z-index: 1; pointer-events: none; }
+  .photo { filter: hue-rotate(var(--hue)); display: block; width: 100%; height: auto; position: relative; z-index: 1; pointer-events: none; }
   /* The glass is cut out of the photo, so the terminal sits behind it: exact fit, real reflections on top */
   .screen { position: absolute; z-index: 0; left: 14.9%; top: 14.8%; width: 70.1%; height: 53%; box-sizing: border-box; margin: 0; padding: 7% 8%; border-radius: 0; overflow: hidden;
     /* Same colours, but a 1999 CRT: faint scanlines, phosphor glow, chunky bitmap font */
@@ -86,11 +113,12 @@
   @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
   .stamp { text-align: right; font-size: 11px; color: #666; margin: 52px 0 8px; }
 
-  .about { margin: 36px 8px 0; font: 15px/1.5 var(--serif); color: #333; max-width: 38em; } /* Apple's 1999 copy was set in Apple Garamond */
+  .about { margin: 36px 8px 44px; font: 18px/1.5 var(--serif); color: #333; max-width: 38em; } /* Apple's 1999 copy was set in Apple Garamond */
   /* Hot news bar */
+  .news { --pale: color-mix(in srgb, var(--f) 12%, #fff); }
   .news { display: flex; border: 1px solid #555; font-weight: bold; font-size: 12px; }
-  .news b { background: #9b9a6c; color: #fff; padding: 3px 12px; white-space: nowrap; }
-  .news a { background: #f2f0c8; color: #000; padding: 3px 10px; flex: 1; text-decoration: none;
+  .news b { background: var(--f); color: #fff; padding: 3px 12px; white-space: nowrap; }
+  .news a { background: var(--pale); color: #000; padding: 3px 10px; flex: 1; text-decoration: none;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .news a:hover { text-decoration: underline; }
 
@@ -117,17 +145,18 @@
   /* Full list */
   h2 { letter-spacing: -0.02em; font: 28px var(--serif); margin: 18px 0 4px; }
   /* Project list, in the style of a 1999 product listing: thumbnail, bold name, grey copy, "Learn more" */
-  .listbar { margin-top: 32px; } .listbar span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
+  .listbar { margin-top: 32px; } .listbar span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #555; background: var(--pale); flex: 1; text-align: right; }
   #repos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 4px; }
   .repo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 6px; border-bottom: 1px dotted #999; text-decoration: none; color: #000; }
   .repo:hover { background: #ffffcc; } /* classic yellow row highlight */
   .repo .thumb { margin: 0; width: 96px; }
   .new { display: inline-block; margin-left: 6px; padding: 0 4px; font: bold 9px/14px Verdana, sans-serif; color: #fff; background: #d00;
     border: 1px solid #800; vertical-align: 2px; animation: newblink 1.2s steps(1) infinite; }
+  .new.fork { background: #ddd; color: #000; border-color: #555; animation: none; }
   @keyframes newblink { 50% { color: #ff0; } }
   @media (prefers-reduced-motion: reduce) { .new { animation: none; } }
   /* House ads: a full-width banner rotating through the projects, like a 1998 ad network slot */
-  .adslot { margin: 56px 0 0; text-align: center; }
+  .adslot { margin: 36px 0 0; text-align: center; }
   .adslot small { display: block; font: 9px var(--ui); color: #999; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 2px; }
   .ad { position: relative; display: flex; align-items: center; gap: 12px; height: 72px; padding: 6px 14px 6px 6px; box-shadow: 2px 2px 0 #000; overflow: hidden; color: #fff; text-decoration: none;
     border: 2px solid #000; text-align: left;
@@ -136,7 +165,7 @@
   .ad img { flex: none; width: 96px; height: 56px; object-fit: cover; object-position: top; border: 2px solid; border-color: #fff #555 #555 #fff; background: #ddd; }
   .ad .copy { flex: 1; min-width: 0; line-height: 1.05; }
   .ad .hl { display: block; font: italic 30px/1 var(--serif); text-shadow: 2px 2px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ad .sub { display: block; margin-top: 5px; font: bold 11px/1.2 Verdana, sans-serif; color: #ff0; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ad .pitch { display: block; margin-top: 5px; font: bold 11px/1.2 Verdana, sans-serif; color: #ff0; text-shadow: 1px 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ad .btn { flex: none; padding: 6px 12px; font: bold 12px Verdana, sans-serif; color: #000; background: linear-gradient(#fff, #c8c8c8); border: 2px solid; border-color: #fff #333 #333 #fff; animation: newblink 1s steps(1) infinite; }
   .ad .burst { position: absolute; top: -4px; right: 112px; width: 52px; height: 52px; display: grid; place-items: center; transform: rotate(-14deg);
     font: bold 10px/1 Verdana, sans-serif; color: #d00; background: #ff0;
@@ -152,12 +181,12 @@
   .repo:hover .go, .repo:hover b { text-decoration: underline; }
   @media (max-width: 560px) { #repos { grid-template-columns: 1fr; } }
   /* View switcher: Mac OS 8 style bevelled toggle buttons */
-  .listbar .views { flex: 0 0 auto; display: flex; gap: 0; margin: 0; padding: 2px 4px; background: #f2f0c8; }
+  .listbar .views { flex: 0 0 auto; display: flex; gap: 0; margin: 0; padding: 2px 4px; background: var(--pale); }
   .views button { font: 13px/1 var(--ui); width: 24px; height: 20px; padding: 0; border: 1px solid #777; background: linear-gradient(#fff, #ddd); color: #333; }
   .views button + button { border-left: 0; }
   .views button[aria-pressed="true"] { background: linear-gradient(#aaa, #ccc); box-shadow: inset 1px 1px 2px rgba(0,0,0,.4); color: #000; }
   /* Grid (icon) view: picture over name, like a Finder window */
-  #repos.grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 14px; margin-top: 12px; }
+  #repos.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; margin-top: 12px; }
   #repos.grid .repo { grid-template-columns: 1fr; border: 0; padding: 6px; text-align: center; gap: 8px; }
   #repos.grid .repo .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   #repos.grid .rd, #repos.grid .go { display: none; }
@@ -166,7 +195,7 @@
   /* Footer search */
   .find { text-align: center; margin-top: 80px; padding-top: 28px; border-top: 1px solid #999; font-size: 11px; }
   .find form { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
-  .find input { width: 190px; font: 12px var(--ui); border: 1px solid #888; padding: 2px 4px;
+  .find input { width: 190px; min-width: 0; font: 12px var(--ui); border: 1px solid #888; padding: 2px 4px;
     box-shadow: inset 1px 1px 2px rgba(0,0,0,.2); }
   .find button { font: 12px var(--ui); padding: 1px 14px; border: 1px solid #999; border-radius: 3px;
     background: linear-gradient(#fff, #ddd); }
@@ -179,13 +208,13 @@
   .cbox dt { font-weight: bold; color: #444; } .cbox dd { margin: 0; }
   /* Contribution calendar: a sunken Platinum field of bevelled cells, like a Mac OS 8 control panel */
   .cal { margin-top: 64px; }
-  .cal .news span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #666; background: #f2f0c8; flex: 1; text-align: right; }
+  .cal .news span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #555; background: var(--pale); flex: 1; text-align: right; }
   .cal-scroll { overflow-x: auto; margin-top: 8px; padding: 6px 10px 10px; background: #e6e6e6; border: 1px solid; border-color: #888 #fff #fff #888; box-shadow: inset 1px 1px #bbb; }
   .cal-grid { display: grid; grid-template-rows: 14px repeat(7, 8px); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; width: 100%; }
   .cal-grid b { grid-row: 1; font: 10px/14px var(--ui); color: #555; white-space: nowrap; }
   .cal-grid i, .cal-key i { display: block; border: 1px solid #777; box-shadow: inset 1px 1px rgba(255,255,255,.6), inset -1px -1px rgba(0,0,0,.15); }
   .cal-key i { display: inline-block; width: 9px; height: 9px; }
-  .l0 { background: #fff; border-color: #aaa !important; } .l1 { background: #b7e4c0; } .l2 { background: #6cc788; } .l3 { background: #2f9b55; } .l4 { background: #145c2e; }
+  .l0 { background: #fff; border-color: #aaa !important; } .l1 { background: color-mix(in srgb, var(--f) 28%, #fff); } .l2 { background: color-mix(in srgb, var(--f) 55%, #fff); } .l3 { background: color-mix(in srgb, var(--f) 85%, #fff); } .l4 { background: color-mix(in srgb, var(--f) 60%, #000); }
   .cal-grid:not(.on) i { background: #fff; border-color: #aaa; }
   .cal-grid.on i { animation: calon 0s var(--d) steps(1) backwards; }
   @keyframes calon { from { background: #fff; border-color: #aaa; } }
@@ -193,7 +222,7 @@
   .cal-key { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin: 6px 2px 0; font-size: 10px; color: #777; }
   /* 90s footer furniture */
   /* Footer, laid out like apple.com c. 1999: search, link row, then small grey fine print */
-  .find label { align-self: center; color: #444; }
+  .find label { white-space: nowrap; align-self: center; color: #444; }
   .find .flinks { margin: 12px 0 10px; font-size: 11px; color: #999; }
   .odo { color: #777; font-size: 10px; }
   .odo .sep { margin: 0 6px; }
@@ -296,10 +325,24 @@
     .tag .a { font-size: 30px; } .tag .b { font-size: 26px; }
     .promos { grid-template-columns: 1fr; } .promo { border-left: 0; border-top: 1px solid #aaa; } .promo:first-child { border-top: 0; }
     .tabs a { font-size: 12px; }
+    .window { margin: 8px 4px 40px; padding: 0 3px 3px; } .page { padding: 0 10px 16px; }
+    .menubar { padding: 0 6px; } .menubar .lead, .menubar .day { display: none; }
+    .news a { white-space: normal; } .news b { display: flex; align-items: center; }
+    /* Featured: picture beside the text, so three projects fit about one screen */
+    #promos .promo { display: grid; grid-template-columns: 42% 1fr; column-gap: 12px; padding: 12px 0; text-align: left; align-content: start; }
+    #promos .promo > * { grid-column: 2; } #promos .promo .shot { grid-column: 1; grid-row: 1 / span 7; align-self: start; }
+    #promos .promo .big { font-size: 28px; } #promos .promo .langs { justify-content: flex-start; } #promos .promo p { -webkit-line-clamp: 3; }
   }
 </style>
 </head>
 <body>
+<div class="menubar">
+  <span role="group" aria-label="iMac flavor" id="flavors" style="display:flex;align-items:center"><span class="lead">iMac flavor</span></span>
+  <span id="flavor-name" aria-hidden="true"></span>
+  <time class="stamp" id="stamp"></time>
+</div>
+<div class="window">
+<div class="titlebar" aria-hidden="true"><span id="wintitle">justin</span></div>
 <div class="page">
   <nav class="tabs" aria-label="Sections">
     <a class="on" id="tab-home" href="#">Home</a><a id="tab-proj" href="#projects">Projects</a><a id="gh-tab" href="#">GitHub</a><a id="tab-contact" href="#contact">Contact</a>
@@ -318,7 +361,6 @@
   </div>
 
   <p class="about">Learned C#, C++, Python, SQL &amp; web dev in my diploma, got rusty, and now I'm back to building with agentic coding. Currently diving into LoRA fine-tuning, model distillation, and quantization.</p>
-  <div class="stamp" id="stamp"></div>
   <div class="news"><b>Hot News Headlines</b><a id="headline" href="#projects">Loading the latest from GitHub…</a></div>
 
   <div class="promos" id="promos"></div>
@@ -374,6 +416,7 @@
       Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
   </div>
 </div>
+</div>
 
 <div class="status" id="status" aria-hidden="true"><span id="status-text">Connecting to github.com…</span><span class="bar"><i id="status-bar"></i></span></div>
 
@@ -392,7 +435,23 @@
   for (const id of ["gh-tab", "gh-foot"]) $(id).href = "https://github.com/" + USER;
   document.querySelectorAll(".gh-link").forEach(a => { a.href = "https://github.com/" + USER; if (!a.textContent) a.textContent = "github.com/" + USER; });
   $("year").textContent = new Date().getFullYear();
-  $("stamp").textContent = new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  const tick = () => { const d = new Date();
+    $("stamp").innerHTML = `<span class="day">${d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })} </span>${d.toLocaleTimeString([], { timeStyle: "short" })}`; };
+  tick(); setInterval(tick, 10000);
+  // The window's title bar follows the page title
+  new MutationObserver(() => $("wintitle").textContent = document.title).observe(document.querySelector("title"), { childList: true });
+  // iMac flavors: recolour the desktop, the computer and the section bars; remembered between visits
+  const FLAVORS = { Blueberry: "#1b9dc0", Strawberry: "#dc3f60", Lime: "#7dbb2c", Tangerine: "#f08322", Grape: "#7c55c8" };
+  const setFlavor = f => {
+    if (!FLAVORS[f]) f = "Blueberry";
+    document.documentElement.dataset.flavor = $("flavor-name").textContent = f;
+    document.querySelectorAll(".flavor").forEach(b => b.setAttribute("aria-pressed", b.title === f));
+    try { localStorage.setItem("flavor", f); } catch {}
+  };
+  $("flavors").insertAdjacentHTML("beforeend", Object.entries(FLAVORS).map(([f, c]) =>
+    `<button type="button" class="flavor" title="${f}" aria-label="${f}" style="--c:${c}"></button>`).join(""));
+  $("flavors").onclick = e => { const b = e.target.closest(".flavor"); if (b) setFlavor(b.title); };
+  setFlavor(document.documentElement.dataset.flavor);
 
   // GitHub allows 60 unauthenticated requests/hour per visitor, so keep answers for 10 minutes
   const TTL = 10 * 60 * 1000;
@@ -436,9 +495,9 @@
       <a class="repo" href="${page(r.name)}">
         <img class="shot thumb" alt="" data-repo="${esc(r.name)}">
         <span class="rt">
-          <b>${esc(r.name)}${Date.now() - new Date(r.pushed_at) < 7 * 864e5 ? `<span class="new">NEW!</span>` : ""}</b>
+          <b>${esc(r.name)}${Date.now() - new Date(r.pushed_at) < 7 * 864e5 ? `<span class="new">NEW!</span>` : ""}${r.fork ? `<span class="new fork">Fork</span>` : ""}</b>
           ${r.description ? `<span class="rd">${esc(r.description)}</span>` : ""}
-          <span class="rm">${r.fork ? "Fork · " : ""}${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)} · ` : ""}${ago(r.pushed_at)}</span>
+          <span class="rm">${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)} · ` : ""}${ago(r.pushed_at)}</span>
           <span class="go">▸ Learn more</span>
         </span>
       </a>`).join("") : "<p>No matching projects.</p>";
@@ -542,7 +601,6 @@
               .map(c => `<span class="ln"><em>&gt;</em> ${esc(c)}</span>`).join("")}<span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
           </div>
         </div>
-        <img class="shot big-shot" alt="Preview of ${esc(r.name)}" data-repo="${esc(r.name)}">
         <div class="stamp">${snap.commitCounts?.[r.name] ? `${snap.commitCounts[r.name].toLocaleString()} commits · ` : ""}Last updated ${ago(r.pushed_at)} · <span id="p-views">…</span> views</div>
         <div class="news"><b>Latest Change</b><a href="${esc(latest?.html_url || r.html_url)}">${esc(latest ? latest.commit.message.split("\n")[0] : "No commits yet")}</a></div>
         <div class="promos stats">
@@ -555,6 +613,7 @@
               `<span><i class="dot" style="background:${LANG[l] || "#888"}"></i>${esc(l)} ${Math.round(n / total * 100)}%</span>`).join("")}</div>` : "<p>None detected</p>"}
           </div>
         </div>
+        <img class="shot big-shot" alt="Preview of ${esc(r.name)}" data-repo="${esc(r.name)}">
         ${readme ? `<div class="box"><h3><span>Read Me</span></h3><div class="in readme" id="readme">${readme}</div></div>` : ""}
         ${Array.isArray(files) && files.length ? `<div class="box"><h3><span>Files</span></h3><div class="in"><ul class="files">${files
           .sort((a, b) => (a.type === "dir") === (b.type === "dir") ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1)
@@ -796,7 +855,7 @@
     const show = async () => {
       const r = list[i++ % list.length], c = LANG[r.language] || "#3c466e";
       ad.href = page(r.name); ad.style.setProperty("--c", c);
-      ad.innerHTML = `<img alt=""><span class="copy"><span class="hl">${esc(r.name)}</span><span class="sub">${esc(r.description || r.language || "")}</span></span>
+      ad.innerHTML = `<img alt=""><span class="copy"><span class="hl">${esc(r.name)}</span><span class="pitch">${esc(r.description || r.language || "")}</span></span>
         ${Date.now() - Date.parse(r.pushed_at) < WEEK ? '<span class="burst">NEW!</span>' : ""}<span class="btn">Click Here!</span>`;
       ad.querySelector("img").src = await previewFor(r);
     };

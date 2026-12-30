@@ -567,6 +567,15 @@
       d.querySelectorAll("#readme img[src]").forEach(el => { const v = el.getAttribute("src"); if (!/^(https?:|data:)/.test(v)) el.src = new URL(v, raw).href; });
       d.querySelectorAll("#readme source[srcset]").forEach(el => { const v = el.getAttribute("srcset"); if (!/^(https?:|data:)/.test(v)) el.srcset = new URL(v, raw).href; });
       d.querySelectorAll("#readme a[href]").forEach(el => { const v = el.getAttribute("href"); if (!/^(https?:|mailto:|#)/.test(v)) el.href = new URL(v, blob).href; });
+      // In-page README links scroll to their heading (GitHub prefixes its id); following the # would trigger route() and leave the page
+      $("readme")?.addEventListener("click", e => {
+        const a = e.target.closest('a[href^="#"]');
+        if (!a) return;
+        e.preventDefault();
+        const t = document.getElementById("user-content-" + decodeURIComponent(a.hash.slice(1)));
+        t?.focus({ preventScroll: true });
+        (t?.closest(".markdown-heading") || t)?.scrollIntoView();
+      });
       // A README that opens with the project's own name would repeat the page title right above it
       const h1 = d.querySelector("#readme h1");
       if (h1 && h1.textContent.trim().toLowerCase() === r.name.toLowerCase()) (h1.closest(".markdown-heading") || h1).remove();

@@ -19,7 +19,7 @@ function image(r) {
   for (const [, src] of String(html || "").matchAll(/<img[^>]+src="([^"]+)"/g))
     if (!/shields\.io|badge|\.svg/i.test(src))
       return new URL(src.replace(/&amp;/g, "&"), `https://raw.githubusercontent.com/${USER}/${r.name}/${r.default_branch}/`).href;
-  return `${SITE}/assets/og.png`;
+  return `${SITE}/assets/og.png?v=2`;
 }
 
 rmSync("p", { recursive: true, force: true }); // drop pages of renamed or deleted projects

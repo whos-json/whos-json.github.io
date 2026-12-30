@@ -15,7 +15,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 // A project's demo: its homepage, else its GitHub Pages site (the portfolio itself excluded)
 const demo = r => /^https?:\/\//.test(r.homepage || "") ? r.homepage
   : r.has_pages && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase() ? `https://${USER}.github.io/${r.name}/` : null;
-for (const r of repos.filter(r => !r.fork && demo(r))) {
+for (const r of repos.filter(demo)) {
   const fresh = Date.now() - Date.parse(r.pushed_at) < 2 * 3600e3;
   if (existsSync(file(r.name)) && !fresh) continue;
   try {

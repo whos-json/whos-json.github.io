@@ -9,7 +9,7 @@ const data = JSON.parse(readFileSync("data.json", "utf8"));
 const repoData = existsSync("data-repos.json") ? JSON.parse(readFileSync("data-repos.json", "utf8")) : {};
 const previews = existsSync("previews.json") ? JSON.parse(readFileSync("previews.json", "utf8")) : {};
 const repos = JSON.parse(data[`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`])
-  .filter(r => !r.fork && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase());
+  .filter(r => r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase());
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // Same order as the site: demo screenshot, else the README's first real image, else the site's own card

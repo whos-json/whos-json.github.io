@@ -438,7 +438,7 @@
         <span class="rt">
           <b>${esc(r.name)}${Date.now() - new Date(r.pushed_at) < 7 * 864e5 ? `<span class="new">NEW!</span>` : ""}</b>
           ${r.description ? `<span class="rd">${esc(r.description)}</span>` : ""}
-          <span class="rm">${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)} · ` : ""}${ago(r.pushed_at)}</span>
+          <span class="rm">${r.fork ? "Fork · " : ""}${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)} · ` : ""}${ago(r.pushed_at)}</span>
           <span class="go">▸ Learn more</span>
         </span>
       </a>`).join("") : "<p>No matching projects.</p>";
@@ -561,10 +561,11 @@
           .map(f => `<li>${f.type === "dir" ? "📁" : "📄"} <a href="${esc(f.html_url)}">${esc(f.name)}</a></li>`).join("")}</ul></div></div>` : ""}
         ${commits.length ? `<div class="box"><h3><span>Recent Changes</span></h3><div class="in"><ul class="commits">${commits.map(k =>
           `<li><a href="${esc(k.html_url)}">${esc(k.commit.message.split("\n")[0])}</a><time>${ago(k.commit.author.date)}</time></li>`).join("")}</ul></div></div>` : ""}
-        ${ring(r.name, list.filter(x => !x.fork && x.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()))}`;
+        ${ring(r.name, list.filter(x => x.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()))}`;
       // README links and images written as relative paths need the repo's own base
       const blob = `${r.html_url}/blob/${r.default_branch}/`, raw = `https://raw.githubusercontent.com/${USER}/${r.name}/${r.default_branch}/`;
       d.querySelectorAll("#readme img[src]").forEach(el => { const v = el.getAttribute("src"); if (!/^(https?:|data:)/.test(v)) el.src = new URL(v, raw).href; });
+      d.querySelectorAll("#readme source[srcset]").forEach(el => { const v = el.getAttribute("srcset"); if (!/^(https?:|data:)/.test(v)) el.srcset = new URL(v, raw).href; });
       d.querySelectorAll("#readme a[href]").forEach(el => { const v = el.getAttribute("href"); if (!/^(https?:|mailto:|#)/.test(v)) el.href = new URL(v, blob).href; });
       // A README that opens with the project's own name would repeat the page title right above it
       const h1 = d.querySelector("#readme h1");
@@ -801,7 +802,7 @@
   get(REPOS_URL)
     .then(r => r.json())
     .then(async data => {
-      repos = data.filter(r => !r.fork && r.name !== "job-hunt-dashboard" && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
+      repos = data.filter(r => r.name !== "job-hunt-dashboard" && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
       const latest = [...repos].sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at))[0];
       if (latest) { $("headline").textContent = `${latest.name} updated: ${latest.description || "new commits pushed"}`; $("headline").href = page(latest.name); }
       // Featured: most commits when the hourly job has counted them, otherwise most recently updated

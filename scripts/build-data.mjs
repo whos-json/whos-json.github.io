@@ -19,7 +19,7 @@ async function save(url, accept = "") {
 
 await save(`${API}/users/${USER}`);
 await save(`${API}/users/${USER}/events/public?per_page=30`); // recent activity on the GitHub page
-const repos = JSON.parse(await save(`${API}/users/${USER}/repos?per_page=100&sort=pushed`)).filter(r => !r.fork);
+const repos = JSON.parse(await save(`${API}/users/${USER}/repos?per_page=100&sort=pushed`));
 for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
   const base = `${API}/repos/${USER}/`;
   // One repo failing (rate limit, DMCA block, 5xx) skips that repo instead of stopping the whole refresh
@@ -40,8 +40,9 @@ for (const { name, default_branch } of repos) {
     }
 }
 // Commit totals: ask for one commit per page; the "last" page number in the Link header is the total
+// Forks are left out: their history is upstream's, and would skew Featured and the "since" year
 out.commitCounts = {};
-for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
+for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity).filter(r => !r.fork)) {
   const r = await fetch(`${API}/repos/${USER}/${name}/commits?per_page=1`, { headers: { ...headers, Accept: "application/vnd.github+json" } });
   if (!r.ok) { out.commitCounts[name] = 0; continue; } // 409 = empty repo
   const last = (r.headers.get("link") || "").match(/[?&]page=(\d+)>; rel="last"/);

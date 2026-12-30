@@ -19,7 +19,8 @@ async function save(url, accept = "") {
 
 await save(`${API}/users/${USER}`);
 await save(`${API}/users/${USER}/events/public?per_page=30`); // recent activity on the GitHub page
-const repos = JSON.parse(await save(`${API}/users/${USER}/repos?per_page=100&sort=pushed`));
+const REPOS_URL = `${API}/users/${USER}/repos?per_page=100&sort=pushed`;
+const repos = JSON.parse(await save(REPOS_URL));
 for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
   const base = `${API}/repos/${USER}/`;
   // One repo failing (rate limit, DMCA block, 5xx) skips that repo instead of stopping the whole refresh
@@ -30,6 +31,15 @@ for (const { name } of repos.slice(0, +process.env.MAX_REPOS || Infinity)) {
     save(base + name + "/contents"),
   ]).catch(e => console.warn(`skipped ${name}: ${e.message}`));
 }
+// A repo with no description on GitHub borrows the first sentence of its README
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
+for (const r of repos.filter(r => !r.description)) {
+  const paras = [...String(out[`${HTML}${API}/repos/${USER}/${r.name}/readme`] || "").matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
+    .map(([, p]) => p.replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ENT[e]).replace(/\s+/g, " ").trim());
+  const first = paras.find(p => p.length > 30)?.match(/^.*?[.!?](?=\s|$)|^.*/)[0]; // short ones are badges and links
+  if (first) r.description = first.length > 200 ? first.slice(0, 200).replace(/\s+\S*$/, "") + "…" : first;
+}
+out[REPOS_URL] = JSON.stringify(repos);
 // First real README picture per repo, so home-page thumbnails don't need the heavy READMEs file
 out.readmeImages = {};
 for (const { name, default_branch } of repos) {

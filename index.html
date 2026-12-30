@@ -23,12 +23,12 @@
     /* Apple Garamond look: EB Garamond, tightened */
     --serif: "Apple Garamond", "EB Garamond", Garamond, "Times New Roman", serif;
     --ui: "Lucida Grande", Geneva, Verdana, Arial, sans-serif; /* Apple's own stack c. 2000: Windows visitors got Verdana */
-    --f: #0f6c88; --hue: 0deg; /* Blueberry; the other 1999 iMac flavors below. --f carries white text, so keep it dark */
+    --f: #0f6c88; --mac: normal; /* Blueberry; the other 1999 iMac flavors below. --f carries white text, so keep it dark */
   }
-  [data-flavor="Strawberry"] { --f: #b02544; --hue: 158deg; }
-  [data-flavor="Lime"] { --f: #3f7212; --hue: -98deg; }
-  [data-flavor="Tangerine"] { --f: #a84a06; --hue: -166deg; }
-  [data-flavor="Grape"] { --f: #5a35a0; --hue: 76deg; }
+  [data-flavor="Strawberry"] { --f: #b02544; --mac: url("assets/computer-strawberry.webp"); }
+  [data-flavor="Lime"] { --f: #3f7212; --mac: url("assets/computer-lime.webp"); }
+  [data-flavor="Tangerine"] { --f: #a84a06; --mac: url("assets/computer-tangerine.webp"); }
+  [data-flavor="Grape"] { --f: #5a35a0; --mac: url("assets/computer-grape.webp"); }
   * { box-sizing: border-box; }
   /* Retro cursors: pixel bitmaps in the classic Mac style (arrow; pointing hand on links) */
   html, body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='17' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h1v1h-1zM0 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM0 10h1v1h-1zM6 10h5v1h-5zM0 11h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM0 13h2v1h-2zM4 13h1v1h-1zM7 13h1v1h-1zM0 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM6 16h2v1h-2z'/%3E%3Cpath fill='%23fff' d='M1 2h1v1h-1zM1 3h2v1h-2zM1 4h3v1h-3zM1 5h4v1h-4zM1 6h5v1h-5zM1 7h6v1h-6zM1 8h7v1h-7zM1 9h8v1h-8zM1 10h5v1h-5zM1 11h2v1h-2zM4 11h2v1h-2zM1 12h1v1h-1zM5 12h2v1h-2zM5 13h2v1h-2zM6 14h2v1h-2zM6 15h2v1h-2z'/%3E%3C/svg%3E") 0 0, auto; }
@@ -46,8 +46,7 @@
   /* The desktop: a dithered pattern in the chosen iMac flavor */
   body { margin: 0; color: #000; font: 13px/1.4 var(--ui);
     background-color: color-mix(in srgb, var(--f) 62%, #fff);
-    background-image: linear-gradient(45deg, var(--dot) 25%, transparent 25% 75%, var(--dot) 75%), linear-gradient(45deg, var(--dot) 25%, transparent 25% 75%, var(--dot) 75%);
-    background-size: 4px 4px; background-position: 0 0, 2px 2px; --dot: color-mix(in srgb, var(--f) 78%, #fff); }
+    background-image: repeating-conic-gradient(var(--dot) 0 25%, transparent 0 50%); background-size: 4px 4px; --dot: color-mix(in srgb, var(--f) 78%, #fff); }
   /* Classic browser links: underlined, #0000EE unvisited, #551A8B visited, instant (no transitions) */
   a { color: #0000ee; text-decoration: underline; transition: none; } a:visited { color: #551a8b; }
   a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid #6af; outline-offset: 1px; }
@@ -55,6 +54,8 @@
   .menubar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 12px; font-size: 12px;
     background: linear-gradient(#fff, #ddd); border-bottom: 1px solid #000; }
   .menubar .lead { margin-right: 6px; }
+  #wx { margin-left: auto; border: 0; background: none; padding: 2px 4px; font: 12px var(--ui); color: #000; white-space: nowrap; }
+  #wx:hover { text-decoration: underline; } #wx:not([hidden]) + .stamp { margin-left: 10px; }
   .menubar .stamp { margin: 0 0 0 auto; font-size: 12px; color: #000; white-space: nowrap; }
   .flavor { width: 24px; height: 24px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
   .flavor::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.55);
@@ -79,7 +80,7 @@
   .tabs a.on { background: #fff; font-weight: bold; position: relative; top: 1px; padding-bottom: 4px; }
   .sub { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 2px 8px; padding: 3px 6px; font-size: 11px;
     background: linear-gradient(#f8f8f8, #e0e0e0); border-bottom: 1px solid #aaa; min-height: 21px; }
-  .sub b { font-weight: normal; color: #666; } .sub a + a::before { content: "|"; color: #999; margin-right: 8px; }
+  .sub b { font-weight: normal; color: #666; } .sub a:not(:last-child)::after { content: "|"; color: #999; margin-left: 8px; display: inline-block; }
   .sub a.on { color: #0000ee; } .sub a { color: #000; text-decoration: none; } .sub a:hover { text-decoration: underline; }
 
   /* Hero: wordmark and tagline on the left, translucent computer on the right */
@@ -96,7 +97,7 @@
   .mac { position: relative; }
   .mac::before { content: ""; position: absolute; z-index: 0; left: 14.9%; top: 14.8%; width: 70.1%; height: 53%;
     background: radial-gradient(ellipse 60% 50% at 40% 35%, #3a4240, #151a19 70%, #0b0e0d); } /* switched-off CRT */
-  .photo { filter: hue-rotate(var(--hue)); display: block; width: 100%; height: auto; position: relative; z-index: 1; pointer-events: none; }
+  .photo { content: var(--mac); display: block; width: 100%; height: auto; position: relative; z-index: 1; pointer-events: none; }
   /* The glass is cut out of the photo, so the terminal sits behind it: exact fit, real reflections on top */
   .screen { position: absolute; z-index: 0; left: 14.9%; top: 14.8%; width: 70.1%; height: 53%; box-sizing: border-box; margin: 0; padding: 7% 8%; border-radius: 0; overflow: hidden;
     /* Same colours, but a 1999 CRT: faint scanlines, phosphor glow, chunky bitmap font */
@@ -114,49 +115,50 @@
   .stamp { text-align: right; font-size: 11px; color: #666; margin: 52px 0 8px; }
 
   .about { margin: 36px 8px 44px; font: 18px/1.5 var(--serif); color: #333; max-width: 38em; } /* Apple's 1999 copy was set in Apple Garamond */
-  /* Hot news bar */
-  .news { --pale: color-mix(in srgb, var(--f) 12%, #fff); }
-  .news { display: flex; border: 1px solid #555; font-weight: bold; font-size: 12px; }
-  .news b { background: var(--f); color: #fff; padding: 3px 12px; white-space: nowrap; }
-  .news a { background: var(--pale); color: #000; padding: 3px 10px; flex: 1; text-decoration: none;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .news a:hover { text-decoration: underline; }
+  /* News rows: when, what, and one line about it */
+  .hot a { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 6px 12px; font-size: 12px; color: #444; text-decoration: none; border-bottom: 1px solid #e2e2e2; }
+  .hot a:last-child { border-bottom: 0; }
+  .hot a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hot .nm { font-weight: bold; color: #000; margin: 0 4px 0 -3px; }
+  .hot time { font-size: 11px; font-weight: bold; color: var(--f); }
 
-  /* Three featured promos */
-  .promos { display: grid; grid-template-columns: repeat(3, 1fr); margin: 28px 0 0; padding-bottom: 40px; border-bottom: 1px solid #999; }
-  .promo { padding: 4px 18px; text-align: center; text-decoration: none; color: #000; border-left: 1px solid #aaa;
-    display: flex; flex-direction: column; gap: 4px; min-height: 140px; }
-  .promo:first-child { border-left: 0; }
-  .promo .big { font: 36px/1 var(--serif); color: var(--c); }
-  .promo .t { font: 20px/1.1 var(--serif); overflow-wrap: anywhere; }
-  .promo .when { font-size: 11px; color: #888; }
-  /* Project stats: same layout in every column, no fixed height */
-  .stats .promo { min-height: 0; justify-content: flex-start; padding: 6px 14px 4px; }
-  .stats .promo .t { font-size: 17px; color: #444; }
-  .stats .promo:hover .t { text-decoration: none; }
-  .stats .langbar { margin: 8px 0 4px; } .stats .langkey { text-align: center; }
-  .promo .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font-size: 10px; color: #555; min-height: 14px; }
-  .promo .langs span { white-space: nowrap; }
-  .promo p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .promo p { margin: 0; font-size: 11px; color: #444; flex: 1; }
-  .promo .go { font-size: 11px; color: #0000ee; text-decoration: underline; }
-  .promo:hover .t { text-decoration: underline; }
+  /* Featured projects */
+  .promos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 16px; }
+  .promo { display: flex; flex-direction: column; gap: 6px; color: #000; text-decoration: none; }
+  .promo .t { font: 24px/1.1 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; } .promo .nm { padding: 0 3px; margin-left: -3px; }
+  .promo p { margin: 0; flex: 1; font-size: 12px; color: #444; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .promo .when { font-size: 11px; color: #666; }
+  /* Project page: three facts */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px 0; text-align: center; }
+  .stats > div { padding: 0 14px; border-left: 1px solid #ccc; } .stats > div:first-child { border-left: 0; }
+  .stats .big { display: block; font: 36px/1 var(--serif); color: var(--f); } .stats .t { font-size: 12px; color: #444; }
+  .stats .langkey { text-align: center; }
 
   /* Full list */
-  h2 { letter-spacing: -0.02em; font: 28px var(--serif); margin: 18px 0 4px; }
   /* Project list, in the style of a 1999 product listing: thumbnail, bold name, grey copy, "Learn more" */
-  .listbar { margin-top: 32px; } .listbar span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #555; background: var(--pale); flex: 1; text-align: right; }
-  #repos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 4px; }
-  .repo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 6px; border-bottom: 1px dotted #999; text-decoration: none; color: #000; }
-  .repo:hover { background: #ffffcc; } /* classic yellow row highlight */
-  .repo .thumb { margin: 0; width: 96px; }
+  /* Info strip under a section window's title bar, as in a Finder window */
+  .info { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 10px; font-size: 11px; color: #333; background: linear-gradient(#f8f8f8, #e4e4e4); border-bottom: 1px solid #888; }
+  .repo { text-decoration: none; color: #000; }
+  .nm { padding: 0 3px; } a:hover .nm, a:focus-visible .nm { background: var(--f); color: #fff; } /* Finder-style selection */
+  /* List view: rows under sortable column headers */
+  .cols, #repos:not(.grid) .repo { display: grid; grid-template-columns: 34px minmax(0, 1.1fr) minmax(0, 1.5fr) 104px 100px; column-gap: 10px; align-items: center; padding: 0 10px; }
+  .cols[hidden] { display: none; }
+  .cols { background: #ddd; border-bottom: 1px solid #000; font-size: 11px; }
+  .cols button { font: 11px/20px var(--ui); text-align: left; padding: 0 4px; border: 0; border-left: 1px solid #999; background: none; color: #000; }
+  .cols button:first-child { grid-column: 1 / 3; border-left: 0; } .cols span { border-left: 1px solid #999; padding: 0 4px; line-height: 20px; }
+  .cols button:hover { background: #eee; } .cols button[aria-pressed="true"] { background: #bbb; font-weight: bold; }
+  #repos:not(.grid) .repo { padding-block: 5px; border-bottom: 1px solid #e2e2e2; } #repos:not(.grid) .repo:last-child { border-bottom: 0; }
+  #repos:not(.grid) .repo > *, #repos:not(.grid) .rt > *, #repos:not(.grid) .rm > * { grid-row: 1; }
+  #repos:not(.grid) :is(.rt, .rm) { display: contents; }
+  #repos:not(.grid) .thumb { width: 34px; padding: 1px; } #repos:not(.grid) .rt b { grid-column: 2; font-size: 12px; }
+  #repos:not(.grid) .rd { grid-column: 3; -webkit-line-clamp: 1; }
+  #repos:not(.grid) .rl { grid-column: 4; font-size: 11px; color: #444; } #repos:not(.grid) .ra { grid-column: 5; font-size: 11px; color: #444; }
   .new { display: inline-block; margin-left: 6px; padding: 0 4px; font: bold 9px/14px Verdana, sans-serif; color: #fff; background: #d00;
     border: 1px solid #800; vertical-align: 2px; animation: newblink 1.2s steps(1) infinite; }
   .new.fork { background: #ddd; color: #000; border-color: #555; animation: none; }
   @keyframes newblink { 50% { color: #ff0; } }
   @media (prefers-reduced-motion: reduce) { .new { animation: none; } }
   /* House ads: a full-width banner rotating through the projects, like a 1998 ad network slot */
-  .adslot { margin: 36px 0 0; text-align: center; }
+  .adslot { margin: 28px 0 0; text-align: center; }
   .adslot small { display: block; font: 9px var(--ui); color: #999; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 2px; }
   .ad { position: relative; display: flex; align-items: center; gap: 12px; height: 72px; padding: 6px 14px 6px 6px; box-shadow: 2px 2px 0 #000; overflow: hidden; color: #fff; text-decoration: none;
     border: 2px solid #000; text-align: left;
@@ -175,25 +177,22 @@
   .rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .rt b { font-size: 13px; overflow-wrap: anywhere; }
   .rd { font-size: 11px; color: #555; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .rm { font-size: 10px; color: #888; }
+  .rm { font-size: 11px; color: #666; }
   .dot { display: inline-block; width: 8px; height: 8px; margin-right: 3px; border: 1px solid rgba(0,0,0,.5); vertical-align: -1px; }
-  .repo .go { font-size: 11px; font-weight: bold; color: #0000ee; text-decoration: underline; }
-  .repo:hover .go, .repo:hover b { text-decoration: underline; }
-  @media (max-width: 560px) { #repos { grid-template-columns: 1fr; } }
   /* View switcher: Mac OS 8 style bevelled toggle buttons */
-  .listbar .views { flex: 0 0 auto; display: flex; gap: 0; margin: 0; padding: 2px 4px; background: var(--pale); }
+  .views { display: flex; margin-left: auto; }
   .views button { font: 13px/1 var(--ui); width: 24px; height: 20px; padding: 0; border: 1px solid #777; background: linear-gradient(#fff, #ddd); color: #333; }
   .views button + button { border-left: 0; }
   .views button[aria-pressed="true"] { background: linear-gradient(#aaa, #ccc); box-shadow: inset 1px 1px 2px rgba(0,0,0,.4); color: #000; }
   /* Grid (icon) view: picture over name, like a Finder window */
-  #repos.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; margin-top: 12px; }
-  #repos.grid .repo { grid-template-columns: 1fr; border: 0; padding: 6px; text-align: center; gap: 8px; }
-  #repos.grid .repo .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  #repos.grid .rd, #repos.grid .go { display: none; }
+  #repos.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; padding: 18px 16px 22px; }
+  #repos.grid .repo { display: flex; flex-direction: column; text-align: center; gap: 8px; }
+  #repos.grid .rd { display: none; }
   #repos.grid .rt { align-items: center; }
+  #repos.grid .rl + .ra::before { content: " · "; }
 
   /* Footer search */
-  .find { text-align: center; margin-top: 80px; padding-top: 28px; border-top: 1px solid #999; font-size: 11px; }
+  .find { text-align: center; margin-top: 40px; padding-top: 24px; border-top: 1px solid #999; font-size: 11px; }
   .find form { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
   .find input { width: 190px; min-width: 0; font: 12px var(--ui); border: 1px solid #888; padding: 2px 4px;
     box-shadow: inset 1px 1px 2px rgba(0,0,0,.2); }
@@ -202,14 +201,10 @@
   .find p { margin: 4px 0; }
   .count { color: #666; }
   /* Contact page: an Apple-style info box under the header */
-  .cbox { margin-top: 26px; border: 1px solid #bbb; }
-  .cbox .news { margin: 0; border: 0; border-bottom: 1px solid #bbb; }
   .cbox dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 14px; margin: 0; padding: 14px 16px; font-size: 12px; }
   .cbox dt { font-weight: bold; color: #444; } .cbox dd { margin: 0; }
   /* Contribution calendar: a sunken Platinum field of bevelled cells, like a Mac OS 8 control panel */
-  .cal { margin-top: 64px; }
-  .cal .news span { margin-left: auto; padding: 3px 10px; font-weight: normal; color: #555; background: var(--pale); flex: 1; text-align: right; }
-  .cal-scroll { overflow-x: auto; margin-top: 8px; padding: 6px 10px 10px; background: #e6e6e6; border: 1px solid; border-color: #888 #fff #fff #888; box-shadow: inset 1px 1px #bbb; }
+  .cal-scroll { overflow-x: auto; padding: 8px 12px 14px; background: #eee; }
   .cal-grid { display: grid; grid-template-rows: 14px repeat(7, 8px); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; width: 100%; }
   .cal-grid b { grid-row: 1; font: 10px/14px var(--ui); color: #555; white-space: nowrap; }
   .cal-grid i, .cal-key i { display: block; border: 1px solid #777; box-shadow: inset 1px 1px rgba(255,255,255,.6), inset -1px -1px rgba(0,0,0,.15); }
@@ -219,7 +214,7 @@
   .cal-grid.on i { animation: calon 0s var(--d) steps(1) backwards; }
   @keyframes calon { from { background: #fff; border-color: #aaa; } }
   @media (prefers-reduced-motion: reduce) { .cal-grid i { animation: none !important; } }
-  .cal-key { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin: 6px 2px 0; font-size: 10px; color: #777; }
+  .cal-key { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-left: auto; }
   /* 90s footer furniture */
   /* Footer, laid out like apple.com c. 1999: search, link row, then small grey fine print */
   .find label { white-space: nowrap; align-self: center; color: #444; }
@@ -231,8 +226,8 @@
   #odometer { display: inline-block; font: 13px/1 VT323, "Courier New", monospace; letter-spacing: 3px; color: #8ff0a4; background: #111;
     padding: 2px 3px 1px 5px; border: 2px inset #999; vertical-align: -2px; }
   /* Webring between projects */
-  .ring { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 4px; padding: 6px; font-size: 11px;
-    border: 1px solid #bbb; background: linear-gradient(#fafafa, #e6e6e6); }
+  .ring { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 28px 0 0; padding: 6px; font-size: 11px;
+    border: 1px solid #333; box-shadow: 1px 1px 0 #000; background: linear-gradient(#fafafa, #e6e6e6); }
   .ring b { font: italic 15px var(--serif); } .ring a { color: #0000ee; } .credit { color: #888; font-size: 10px; } .credit a { color: #888; }
 
   /* Project page */
@@ -252,13 +247,12 @@
   .langbar i { display: block; }
   .langkey { font-size: 11px; color: #444; text-align: left; }
   .langkey span { margin-right: 8px; white-space: nowrap; }
-  .box { border: 1px solid #aaa; margin-top: 16px; }
-  /* Box headers as Platinum title bars: pinstripes with the title on a plain patch in the middle */
-  .box { border-color: #333; box-shadow: 1px 1px 0 #000; }
-  .box > h3 { margin: 0; padding: 2px 8px; font: 12px/16px var(--ui); text-align: center; border-bottom: 1px solid #333;
-    background: repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 4px / 100% 10px no-repeat, #ddd; }
-  .box > h3 span { background: #ddd; padding: 0 8px; }
-  .box .in { padding: 8px 10px; }
+  /* Every section, on every page, is one of these: a Platinum window with a pinstriped title bar */
+  .box { margin-top: 28px; border: 1px solid #333; box-shadow: 1px 1px 0 #000; background: #fff; }
+  .box > h2 { margin: 0; padding: 3px 8px; font: bold 12px/16px var(--ui); text-align: center; border-bottom: 1px solid #333;
+    background: repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 5px / 100% 12px no-repeat, #ddd; }
+  .box > h2 span { background: #ddd; padding: 0 10px; }
+  .box > .in { padding: 8px 10px; }
   .files { list-style: none; margin: 0; padding: 0; columns: 2; font-size: 12px; }
   .files li { padding: 1px 0; break-inside: avoid; }
   .commits { list-style: none; margin: 0; padding: 0; font-size: 12px; }
@@ -282,26 +276,14 @@
   .readme blockquote { margin: 0 0 10px; padding-left: 10px; border-left: 3px solid #ccc; color: #666; }
   .readme hr { border: 0; border-top: 1px solid #ccc; }
 
-  /* Previews framed as Mac OS 8 "Platinum" windows, drawn with background layers in the image's padding:
-     close box, a gap in the stripes around it, pinstriped title bar, grey frame */
-  .shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; margin-bottom: 6px; }
-  /* Platinum window frame, shared by previews and README pictures (badges stay bare) */
-  .shot, .readme img:not([src*="shields.io"]):not([src*="badge"]) {
-    box-sizing: border-box; padding: 14px 4px 4px; border: 1px solid #333; border-radius: 2px 2px 0 0;
-    background:
-      linear-gradient(135deg, #fff, #aaa) 7px 3px / 8px 8px no-repeat,
-      linear-gradient(#444, #444) 6px 2px / 10px 10px no-repeat,
-      linear-gradient(#ddd, #ddd) 3px 0 / 16px 14px no-repeat,
-      repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 3px / 100% 8px no-repeat,
-      #ddd;
-    box-shadow: inset 1px 1px #fff, inset -1px -1px #999, 1px 1px 0 #000; } /* Platinum: hard 1px drop shadow, no blur */
-  .big-shot { margin: 14px 0 4px; padding: 20px 6px 6px; object-fit: contain; /* show whole logos, not a cropped corner */
-    background:
-      linear-gradient(135deg, #fff, #aaa) 9px 5px / 10px 10px no-repeat,
-      linear-gradient(#444, #444) 8px 4px / 12px 12px no-repeat,
-      linear-gradient(#ddd, #ddd) 4px 0 / 20px 20px no-repeat,
-      repeating-linear-gradient(#fff 0 1px, #a8a8a8 1px 2px) 0 5px / 100% 11px no-repeat,
-      #ddd; }
+  /* Pictures: a thin white mat with a hard shadow, the same everywhere (README badges and logos stay bare) */
+  .shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .shot, .readme img:not(.bare) { box-sizing: border-box; padding: 3px; background: #fff; border: 1px solid #777; box-shadow: 1px 1px 0 #000; }
+  /* Logos and banners: whole and centred on a tint of the flavor, inside the same white mat */
+  .shot.fit { object-fit: contain; object-position: center; padding: 11px; background: color-mix(in srgb, var(--f) 14%, #fff); box-shadow: inset 0 0 0 3px #fff, 1px 1px 0 #000; }
+  #repos:not(.grid) .thumb.fit { padding: 2px; box-shadow: inset 0 0 0 1px #fff, 1px 1px 0 #000; }
+  .big-shot.fit { height: 260px; padding: 24px; box-shadow: none; }
+  .big-shot { aspect-ratio: auto; min-height: 160px; max-height: 480px; object-fit: contain; padding: 12px; border: 0; box-shadow: none; }
 
   /* 90s motion, kept tasteful */
   .screen { animation: crt-on .7s ease-out both; transform-origin: center; }
@@ -320,25 +302,30 @@
   @media (prefers-reduced-motion: reduce) {
     .screen, .ln, .shot.in { animation: none !important; } .shot { clip-path: none; } .status { display: none; } }
 
+  @media (max-width: 370px) { #flavor-name { display: none; } }
   @media (max-width: 520px) {
     .files { columns: 1; } .hero { grid-template-columns: 1fr; } .mac { width: 88%; max-width: 340px; margin: 0 auto; order: -1; } .screen { font-size: 11px; } /* legible terminal on phones */
     .tag .a { font-size: 30px; } .tag .b { font-size: 26px; }
-    .promos { grid-template-columns: 1fr; } .promo { border-left: 0; border-top: 1px solid #aaa; } .promo:first-child { border-top: 0; }
+    .promos { grid-template-columns: 1fr; } .stats > div { padding: 0 6px; } .stats .big { font-size: 28px; }
     .tabs a { font-size: 12px; }
     .window { margin: 8px 4px 40px; padding: 0 3px 3px; } .page { padding: 0 10px 16px; }
-    .menubar { padding: 0 6px; } .menubar .lead, .menubar .day { display: none; }
-    .news a { white-space: normal; } .news b { display: flex; align-items: center; }
+    /* List view on phones: drop the description column */
+    .cols, #repos:not(.grid) .repo { grid-template-columns: 28px minmax(0, 1fr) 76px 84px; column-gap: 4px; padding-inline: 6px; } #repos .ra, .cols button { white-space: nowrap; }
+    #repos:not(.grid) .rd, .cols span { display: none; } #repos:not(.grid) .thumb { width: 28px; } #repos:not(.grid) .rl { grid-column: 3; } #repos:not(.grid) .ra { grid-column: 4; }
+    #repos.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; padding: 14px 10px 18px; }
+    .menubar { padding: 0 6px; } .menubar .lead, .menubar .day, #wx .city { display: none; }
+    .hot a { grid-template-columns: 1fr; gap: 0; } .hot a > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     /* Featured: picture beside the text, so three projects fit about one screen */
-    #promos .promo { display: grid; grid-template-columns: 42% 1fr; column-gap: 12px; padding: 12px 0; text-align: left; align-content: start; }
-    #promos .promo > * { grid-column: 2; } #promos .promo .shot { grid-column: 1; grid-row: 1 / span 7; align-self: start; }
-    #promos .promo .big { font-size: 28px; } #promos .promo .langs { justify-content: flex-start; } #promos .promo p { -webkit-line-clamp: 3; }
+    #promos .promo { display: grid; grid-template-columns: 42% 1fr; gap: 4px 12px; align-content: start; }
+    #promos .promo > * { grid-column: 2; } #promos .promo .shot { grid-column: 1; grid-row: 1 / span 5; align-self: start; }
   }
 </style>
 </head>
 <body>
 <div class="menubar">
-  <span role="group" aria-label="iMac flavor" id="flavors" style="display:flex;align-items:center"><span class="lead">iMac flavor</span></span>
+  <span role="group" aria-label="Flavor" id="flavors" style="display:flex;align-items:center"><span class="lead">Flavor</span></span>
   <span id="flavor-name" aria-hidden="true"></span>
+  <button type="button" id="wx" hidden></button>
   <time class="stamp" id="stamp"></time>
 </div>
 <div class="window">
@@ -361,20 +348,24 @@
   </div>
 
   <p class="about">Learned C#, C++, Python, SQL &amp; web dev in my diploma, got rusty, and now I'm back to building with agentic coding. Currently diving into LoRA fine-tuning, model distillation, and quantization.</p>
-  <div class="news"><b>Hot News Headlines</b><a id="headline" href="#projects">Loading the latest from GitHub…</a></div>
+  <div class="box hot"><h2><span>Hot News</span></h2><div id="headlines"><a href="#projects"><time></time><span>Loading the latest from GitHub…</span></a></div></div>
 
-  <div class="promos" id="promos"></div>
+  <div class="box"><h2><span>Most Worked On</span></h2><div class="promos" id="promos"></div></div>
   <div class="adslot" hidden id="adslot"><small>Advertisement</small><a class="ad" id="ad"></a></div>
 
-  <div class="cal" id="cal" hidden>
-    <div class="news"><b>A Year of Building</b><span id="cal-total"></span></div>
+  <div class="box cal" id="cal" hidden>
+    <h2><span>A Year of Building</span></h2>
+    <div class="info"><span id="cal-total"></span><span class="cal-key">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span></div>
     <div class="cal-scroll"><div class="cal-grid" id="cal-grid" role="img"></div></div>
-    <p class="cal-key">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</p>
   </div>
 
-  <div class="news listbar" id="projects"><b>All Projects</b><span id="listcount"></span>
+  <div class="box" id="projects">
+  <h2><span>All Projects</span></h2>
+  <div class="info"><span id="listcount"></span>
     <span class="views" role="group" aria-label="View as"><button type="button" data-view="list" title="View as list" aria-label="List view">☰</button><button type="button" data-view="grid" title="View as icons" aria-label="Grid view">▦</button></span></div>
+  <div class="cols" id="cols" hidden><button type="button" data-sort="name">Name</button><span>About</span><button type="button" data-sort="language">Language</button><button type="button" data-sort="updated">Updated</button></div>
   <div id="repos"><p>Connecting to GitHub…</p></div>
+  </div>
 
   </div>
 
@@ -393,8 +384,8 @@
       </div>
       <div class="mac"><img class="photo" src="assets/computer.webp" alt=""><pre class="screen" aria-hidden="true"><span class="ln"><em>&gt;</em> mail justin</span><span class="ln">To: jfan2807@gmail.com</span><span class="ln">Subject: Hello!</span><span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre></div>
     </div>
-    <div class="cbox">
-      <div class="news"><b>Get in touch</b><span></span></div>
+    <div class="box cbox">
+      <h2><span>Get in touch</span></h2>
       <dl>
         <dt>Email</dt><dd><a href="mailto:jfan2807@gmail.com">jfan2807@gmail.com</a></dd>
         <dt>GitHub</dt><dd><a class="gh-link" href="#"></a></dd>
@@ -413,7 +404,7 @@
     <p class="flinks"><a href="#">Home</a> | <a href="#projects">Projects</a> | <a id="gh-foot" href="#">GitHub</a> | <a href="#contact">Contact Me</a></p>
     <p class="odo">You are visitor no. <span id="odometer">000000</span><span class="sep">·</span><span id="updated"></span></p>
     <p class="fine">Copyright © <span id="year"></span> <span id="owner">justin</span>. All rights reserved.<br>
-      Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+      Computer photo by Thomas Kaiser via <a href="https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
   </div>
 </div>
 </div>
@@ -430,7 +421,6 @@
   const LANG = { JavaScript: "#f1e05a", TypeScript: "#3178c6", Python: "#3572A5", HTML: "#e34c26", CSS: "#563d7c",
     Java: "#b07219", Go: "#00ADD8", Rust: "#dea584", "C#": "#178600", "C++": "#f34b7d", C: "#555", Ruby: "#701516",
     Shell: "#89e051", PHP: "#4F5D95", Swift: "#F05138", Kotlin: "#A97BFF", "Jupyter Notebook": "#DA5B0B" };
-  const CANDY = ["#d81b7a", "#f08a12", "#5a2fd6"];
 
   for (const id of ["gh-tab", "gh-foot"]) $(id).href = "https://github.com/" + USER;
   document.querySelectorAll(".gh-link").forEach(a => { a.href = "https://github.com/" + USER; if (!a.textContent) a.textContent = "github.com/" + USER; });
@@ -450,6 +440,7 @@
   };
   $("flavors").insertAdjacentHTML("beforeend", Object.entries(FLAVORS).map(([f, c]) =>
     `<button type="button" class="flavor" title="${f}" aria-label="${f}" style="--c:${c}"></button>`).join(""));
+  $("flavors").addEventListener("pointerenter", () => Object.keys(FLAVORS).slice(1).forEach(f => new Image().src = `assets/computer-${f.toLowerCase()}.webp`), { once: true }); // so a pick changes instantly
   $("flavors").onclick = e => { const b = e.target.closest(".flavor"); if (b) setFlavor(b.title); };
   setFlavor(document.documentElement.dataset.flavor);
 
@@ -476,6 +467,30 @@
     try { sessionStorage[key] = JSON.stringify({ t: Date.now(), body }); } catch {} // storage full: just skip caching
     return wrap(body);
   }
+  // Weather where the visitor is: the main city of their time zone, no permission needed; a click asks for their exact spot
+  const RENAMED = { Calcutta: "Kolkata", Saigon: "Ho Chi Minh City", Katmandu: "Kathmandu", Rangoon: "Yangon" }; // old names browsers still report
+  const SKY = [[0, "☀", "Clear"], [2, "⛅", "Partly cloudy"], [3, "☁", "Cloudy"], [48, "🌫", "Fog"], [67, "🌧", "Rain"], [77, "❄", "Snow"], [82, "🌧", "Showers"], [86, "❄", "Snow showers"], [99, "⛈", "Thunderstorm"]]; // WMO codes, up to
+  async function weather(spot) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, city = zone.split("/").pop().replace(/_/g, " "), name = RENAMED[city] || city;
+    const same = z => { try { return new Intl.DateTimeFormat("en", { timeZone: z }).resolvedOptions().timeZone === zone; } catch { return false; } };
+    const found = await get("https://geocoding-api.open-meteo.com/v1/search?count=10&name=" + encodeURIComponent(name)).then(r => r.json());
+    const main = found.results?.find(p => same(p.timezone));
+    if (!main) return; // no such city (e.g. a "UTC" clock): show no weather rather than a wrong one
+    spot ||= main;
+    const f = main.country_code === "US", at = n => n.toFixed(1); // ~10 km is plenty, and keeps an exact position private
+    const { current: c } = await get(`https://api.open-meteo.com/v1/forecast?latitude=${at(spot.latitude)}&longitude=${at(spot.longitude)}&current=temperature_2m,weather_code,is_day${f ? "&temperature_unit=fahrenheit" : ""}`).then(r => r.json());
+    let [, icon, sky] = SKY.find(([upTo]) => c.weather_code <= upTo);
+    if (!c.is_day && c.weather_code < 2) icon = "🌙";
+    const temp = `${Math.round(c.temperature_2m)}°${f ? "F" : "C"}`, place = spot.name || "Near you";
+    $("wx").innerHTML = `<span aria-hidden="true">${icon}</span> ${temp}<span class="city"> ${esc(place)}</span>`;
+    $("wx").title = `${sky}, ${temp}, ${place}. Click to use your exact location.`;
+    $("wx").setAttribute("aria-label", $("wx").title);
+    $("wx").hidden = false;
+  }
+  let here; // set once the visitor shares their position
+  const showWeather = () => weather(here).catch(() => {}); // offline or service down: the menu bar just has no weather
+  setInterval(showWeather, 15 * 60 * 1000);
+  $("wx").onclick = () => navigator.geolocation?.getCurrentPosition(p => { here = p.coords; showWeather(); }, () => {});
   const wrap = body => ({ text: () => body, json: () => JSON.parse(body) });
 
   get(`https://api.github.com/users/${USER}`).then(r => r.json()).catch(() => null).then(u => {
@@ -483,22 +498,44 @@
     $("name").textContent = $("owner").textContent = NAME || (/[a-z]/i.test(u.name || "") ? u.name : u.login);
   });
 
+  showWeather();
+
   let repos = [];
+  // List view sorting; the picture view always shows the newest first, the order repos arrive in
+  let sort = { by: "updated", dir: -1 };
+  const SORT = { name: r => r.name.toLowerCase(), language: r => r.language || "", updated: r => Date.parse(r.pushed_at) };
+  const sorted = list => $("repos").classList.contains("grid") ? list : [...list].sort((a, b) => {
+    const x = SORT[sort.by](a), y = SORT[sort.by](b);
+    if (x === "" || y === "") return (x === "") - (y === ""); // no language: always last
+    return sort.dir * ((x > y) - (x < y));
+  });
+  // Move the rows already on the page, so their pictures don't load in again
+  function reorder() {
+    document.querySelectorAll("[data-sort]").forEach(b => {
+      const on = b.dataset.sort === sort.by, up = sort.dir > 0;
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", `Sort by ${b.dataset.sort}${on ? up ? ", now ascending" : ", now descending" : ""}`);
+      b.textContent = b.dataset.sort[0].toUpperCase() + b.dataset.sort.slice(1) + (on ? up ? " ▲" : " ▼" : "");
+    });
+    const rows = new Map([...$("repos").querySelectorAll(".repo")].map(el => [el.dataset.name, el]));
+    $("repos").append(...sorted(repos).filter(r => rows.has(r.name)).map(r => rows.get(r.name)));
+  }
+  $("cols").onclick = e => { const by = e.target.dataset.sort; if (!by) return;
+    sort = { by, dir: sort.by === by ? -sort.dir : by === "updated" ? -1 : 1 }; reorder(); };
   const monthAgo = Date.now() - 30 * 864e5;
   function render() {
     const q = $("q").value.trim().toLowerCase();
     const list = repos.filter(r => !q || [r.name, r.language, r.description, ...(r.topics || [])].some(t => (t || "").toLowerCase().includes(q)));
     $("langs").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.lang.toLowerCase() === q));
     $("count").textContent = q ? `${list.length} project${list.length === 1 ? " matches" : "s match"} "${$("q").value.trim()}"` : "";
-    $("listcount").textContent = `${list.length} of ${repos.length}`;
-    $("repos").innerHTML = list.length ? list.map(r => `
-      <a class="repo" href="${page(r.name)}">
+    $("listcount").textContent = `${q ? `${list.length} of ` : ""}${repos.length} projects`;
+    $("repos").innerHTML = list.length ? sorted(list).map(r => `
+      <a class="repo" data-name="${esc(r.name)}" href="${page(r.name)}">
         <img class="shot thumb" alt="" data-repo="${esc(r.name)}">
         <span class="rt">
-          <b>${esc(r.name)}${Date.now() - new Date(r.pushed_at) < 7 * 864e5 ? `<span class="new">NEW!</span>` : ""}${r.fork ? `<span class="new fork">Fork</span>` : ""}</b>
+          <b><span class="nm">${esc(r.name)}</span>${Date.now() - new Date(r.pushed_at) < 7 * 864e5 ? `<span class="new">NEW!</span>` : ""}${r.fork ? `<span class="new fork">Fork</span>` : ""}</b>
           ${r.description ? `<span class="rd">${esc(r.description)}</span>` : ""}
-          <span class="rm">${r.language ? `<i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)} · ` : ""}${ago(r.pushed_at)}</span>
-          <span class="go">▸ Learn more</span>
+          <span class="rm">${r.language ? `<span class="rl"><i class="dot" style="background:${LANG[r.language] || "#888"}"></i>${esc(r.language)}</span>` : ""}<span class="ra">${ago(r.pushed_at)}</span></span>
         </span>
       </a>`).join("") : "<p>No matching projects.</p>";
     fillShots($("repos"));
@@ -508,7 +545,7 @@
   $("search").onsubmit = e => { e.preventDefault(); render(); location.hash === "#projects" ? $("projects").scrollIntoView() : location.hash = "#projects"; };
   // List / grid toggle, remembered between visits
   const setView = v => {
-    $("repos").classList.toggle("grid", v === "grid");
+    $("repos").classList.toggle("grid", v === "grid"); $("cols").hidden = v === "grid"; reorder();
     document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
     try { localStorage.setItem("view", v); } catch {}
   };
@@ -601,24 +638,26 @@
               .map(c => `<span class="ln"><em>&gt;</em> ${esc(c)}</span>`).join("")}<span class="ln"><em>&gt;</em> <span class="cur"></span></span></pre>
           </div>
         </div>
-        <div class="stamp">${snap.commitCounts?.[r.name] ? `${snap.commitCounts[r.name].toLocaleString()} commits · ` : ""}Last updated ${ago(r.pushed_at)} · <span id="p-views">…</span> views</div>
-        <div class="news"><b>Latest Change</b><a href="${esc(latest?.html_url || r.html_url)}">${esc(latest ? latest.commit.message.split("\n")[0] : "No commits yet")}</a></div>
-        <div class="promos stats">
-          <div class="promo" style="--c:${CANDY[0]}"><span class="big">${new Date(r.created_at).getFullYear()}</span><span class="t">Started</span></div>
-          <div class="promo" style="--c:${CANDY[1]}"><span class="big">${ago(r.pushed_at).replace(" ago", "")}</span><span class="t">Since last update</span></div>
-          <div class="promo" style="--c:${CANDY[2]}"><span class="big">${Object.keys(langs).length || "–"}</span><span class="t">Language${Object.keys(langs).length === 1 ? "" : "s"}</span>
-            ${total ? `<div class="langbar" role="img" aria-label="Language breakdown">${Object.entries(langs).map(([l, n]) =>
-              `<i style="width:${n / total * 100}%;background:${LANG[l] || "#888"}"></i>`).join("")}</div>
-            <div class="langkey">${Object.entries(langs).slice(0, 4).map(([l, n]) =>
-              `<span><i class="dot" style="background:${LANG[l] || "#888"}"></i>${esc(l)} ${Math.round(n / total * 100)}%</span>`).join("")}</div>` : "<p>None detected</p>"}
+        <div class="box hot"><h2><span>Latest Change</span></h2><a href="${esc(latest?.html_url || r.html_url)}"><time>${ago(latest?.commit.author.date || r.pushed_at)}</time><span><span class="nm">${esc(latest ? latest.commit.message.split("\n")[0] : "No commits yet")}</span></span></a></div>
+        <div class="box"><h2><span>At a Glance</span></h2>
+          <div class="info"><span>${snap.commitCounts?.[r.name] ? `${snap.commitCounts[r.name].toLocaleString()} commits` : r.fork ? "Fork" : ""}</span><span style="margin-left:auto"><span id="p-views">…</span> views</span></div>
+          <div class="stats">
+            <div><span class="big">${new Date(r.created_at).getFullYear()}</span><span class="t">Started</span></div>
+            <div><span class="big">${ago(r.pushed_at).replace(" ago", "")}</span><span class="t">Since last update</span></div>
+            <div><span class="big">${Object.keys(langs).length || "–"}</span><span class="t">Language${Object.keys(langs).length === 1 ? "" : "s"}</span>
+              ${total ? `<div class="langbar" role="img" aria-label="Language breakdown">${Object.entries(langs).map(([l, n]) =>
+                `<i style="width:${n / total * 100}%;background:${LANG[l] || "#888"}"></i>`).join("")}</div>
+              <div class="langkey">${Object.entries(langs).slice(0, 4).map(([l, n]) =>
+                `<span><i class="dot" style="background:${LANG[l] || "#888"}"></i>${esc(l)} ${Math.round(n / total * 100)}%</span>`).join("")}</div>` : ""}
+            </div>
           </div>
         </div>
-        <img class="shot big-shot" alt="Preview of ${esc(r.name)}" data-repo="${esc(r.name)}">
-        ${readme ? `<div class="box"><h3><span>Read Me</span></h3><div class="in readme" id="readme">${readme}</div></div>` : ""}
-        ${Array.isArray(files) && files.length ? `<div class="box"><h3><span>Files</span></h3><div class="in"><ul class="files">${files
+        <div class="box"><h2><span>Preview</span></h2><img class="shot big-shot" alt="Preview of ${esc(r.name)}" data-repo="${esc(r.name)}"></div>
+        ${readme ? `<div class="box"><h2><span>Read Me</span></h2><div class="in readme" id="readme">${readme}</div></div>` : ""}
+        ${Array.isArray(files) && files.length ? `<div class="box"><h2><span>Files</span></h2><div class="in"><ul class="files">${files
           .sort((a, b) => (a.type === "dir") === (b.type === "dir") ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1)
           .map(f => `<li>${f.type === "dir" ? "📁" : "📄"} <a href="${esc(f.html_url)}">${esc(f.name)}</a></li>`).join("")}</ul></div></div>` : ""}
-        ${commits.length ? `<div class="box"><h3><span>Recent Changes</span></h3><div class="in"><ul class="commits">${commits.map(k =>
+        ${commits.length ? `<div class="box"><h2><span>Recent Changes</span></h2><div class="in"><ul class="commits">${commits.map(k =>
           `<li><a href="${esc(k.html_url)}">${esc(k.commit.message.split("\n")[0])}</a><time>${ago(k.commit.author.date)}</time></li>`).join("")}</ul></div></div>` : ""}
         ${ring(r.name, list.filter(x => x.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()))}`;
       // README links and images written as relative paths need the repo's own base
@@ -642,8 +681,11 @@
       fillShots(d);
       // README pictures arrive over the "modem" too; a broken one is shown as-is rather than staying hidden
       d.querySelectorAll("#readme img").forEach(img => {
+        // GitHub proxies badges, keeping the real address in data-canonical-src
+        if (/shields\.io|badge/i.test(img.src + img.dataset.canonicalSrc)) return img.classList.add("bare");
         img.style.clipPath = "inset(0 0 100% 0)";
-        if (img.complete && img.naturalWidth) dialup(img); else { img.onload = () => dialup(img); img.onerror = () => img.style.clipPath = ""; }
+        const show = () => { const s = img.naturalWidth / img.naturalHeight; img.classList.toggle("bare", s > .9 && s < 1.15 || s > 2.2 || img.naturalHeight < 60); dialup(img); };
+        if (img.complete && img.naturalWidth) show(); else { img.onload = show; img.onerror = () => img.style.clipPath = ""; }
       });
       typeScreen(d.querySelector(".screen"));
       counter("p-" + r.name, once("p-" + r.name)).then(n => { const el = !stale() && $("p-views"); if (el) el.textContent = n == null ? "?" : n.toLocaleString(); });
@@ -770,10 +812,33 @@
   }
   typeScreen(document.querySelector("#home .screen"));
 
+  // Cut the empty border off a logo, so logos with different margins end up the same size
+  async function trim(img) {
+    try {
+      const src = Object.assign(new Image(), { crossOrigin: "anonymous", src: img.src });
+      await src.decode();
+      const N = 200, c = Object.assign(document.createElement("canvas"), { width: N, height: N }), g = c.getContext("2d");
+      g.drawImage(src, 0, 0, N, N);
+      const px = g.getImageData(0, 0, N, N).data, xs = [], ys = [];
+      for (let i = 0; i < N * N; i++) if (px[i * 4 + 3] > 40) xs.push(i % N), ys.push(Math.floor(i / N));
+      const least = v => v.reduce((a, b) => Math.min(a, b), N), most = v => v.reduce((a, b) => Math.max(a, b), 0) + 1;
+      const x = least(xs), y = least(ys), w = most(xs) - x, h = most(ys) - y, k = 480 / N;
+      if (w < 1 || h < 1) return;
+      c.width = w * k; c.height = h * k;
+      g.drawImage(src, x / N * src.width, y / N * src.height, w / N * src.width, h / N * src.height, 0, 0, c.width, c.height);
+      img.src = c.toDataURL();
+      await img.decode();
+    } catch {} // another site's image that can't be read: show it untrimmed
+  }
   function fillShots(root) {
     root.querySelectorAll("img.shot[data-repo]").forEach(async img => {
       const r = repos.find(x => x.name === img.dataset.repo) || { name: img.dataset.repo, default_branch: "main" };
-      img.onload = () => dialup(img);
+      img.onload = () => {
+        const shape = img.naturalWidth / img.naturalHeight, icon = shape > .9 && shape < 1.15; // icons and wide banners show whole; screenshots fill the frame
+        img.classList.toggle("fit", icon || shape > 2.2);
+        img.onload = null;
+        if (icon) trim(img).finally(() => dialup(img)); else dialup(img);
+      };
       img.src = await previewFor(r);
     });
   }
@@ -781,7 +846,8 @@
   function route() {
     const m = location.hash.match(/^#\/p\/(.+)$/), contact = location.hash === "#contact";
     $("home").hidden = !!m || contact; $("detail").hidden = !m; $("contact").hidden = !contact;
-    $("tab-home").classList.toggle("on", !m && !contact); $("tab-proj").classList.toggle("on", !!m); $("tab-contact").classList.toggle("on", contact);
+    const projects = !!m || location.hash === "#projects";
+    $("tab-home").classList.toggle("on", !projects && !contact); $("tab-proj").classList.toggle("on", projects); $("tab-contact").classList.toggle("on", contact);
     if (contact) { scrollTo(0, 0); document.title = `Contact · ${NAME}`; typeScreen($("contact").querySelector(".screen")); }
     else if (m) { scrollTo(0, 0); let n = m[1]; try { n = decodeURIComponent(n); } catch {} showRepo(n); } // a malformed %-escape just gets the "Sorry." page
     else { document.title = NAME; const t = location.hash && document.getElementById(location.hash.slice(1)); t ? t.scrollIntoView() : scrollTo(0, 0); }
@@ -871,20 +937,17 @@
     .then(r => r.json())
     .then(async data => {
       repos = data.filter(r => r.name !== "job-hunt-dashboard" && r.name.toLowerCase() !== `${USER}.github.io`.toLowerCase()).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
-      const latest = [...repos].sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at))[0];
-      if (latest) { $("headline").textContent = `${latest.name} updated: ${latest.description || "new commits pushed"}`; $("headline").href = page(latest.name); }
+      $("headlines").innerHTML = repos.slice(0, 3).map(r => `<a href="${page(r.name)}"><time>${ago(r.pushed_at)}</time><span><span class="nm">${esc(r.name)}</span>${esc(r.description || "New commits pushed")}</span></a>`).join("");
       // Featured: most commits when the hourly job has counted them, otherwise most recently updated
       const counts = (await snapshot).commitCounts || {};
       const ranked = Object.keys(counts).length ? [...repos].sort((a, b) => (counts[b.name] || 0) - (counts[a.name] || 0)) : repos;
-      $("promos").innerHTML = ranked.slice(0, 3).map((r, i) => `
-        <a class="promo" href="${page(r.name)}" style="--c:${CANDY[i]}">
+      $("promos").innerHTML = ranked.slice(0, 3).map(r => `
+        <a class="promo" href="${page(r.name)}">
           <img class="shot" alt="" data-repo="${esc(r.name)}">
-          <span class="big" data-big="${esc(r.name)}">${esc(r.language || "")}</span>
-          <span class="t">${esc(r.name)}</span>
-          <span class="when">${counts[r.name] ? `${counts[r.name].toLocaleString()} commits · ` : ""}Updated ${ago(r.pushed_at)}</span>
-          <span class="langs" data-langs="${esc(r.name)}"></span>
+          <span class="t"><span class="nm">${esc(r.name)}</span></span>
           <p>${esc(r.description) || ""}</p>
-          <span class="go">▸ Learn more</span>
+          <span class="langbar" role="img" data-langs="${esc(r.name)}"></span>
+          <span class="when"><span data-big="${esc(r.name)}">${esc(r.language || "")}</span>${counts[r.name] ? ` · ${counts[r.name].toLocaleString()} commits` : ""} · ${ago(r.pushed_at)}</span>
         </a>`).join("");
       ranked.slice(0, 3).forEach(async r => {
         const l = await langsFor(r), total = Object.values(l).reduce((a, b) => a + b, 0);
@@ -892,8 +955,11 @@
         const big = $("promos").querySelector(`[data-big="${CSS.escape(r.name)}"]`);
         const line = $("promos").querySelector(`[data-langs="${CSS.escape(r.name)}"]`);
         if (big && !big.textContent) big.textContent = sorted[0]?.[0] || "Project";
-        if (line) line.innerHTML = sorted.slice(0, 4).map(([k, n]) =>
-          `<span><i class="dot" style="background:${LANG[k] || "#999"}"></i>${esc(k)} ${Math.max(1, Math.round(n / total * 100))}%</span>`).join("");
+        if (line) {
+          const share = n => Math.max(1, Math.round(n / total * 100)) + "%";
+          line.setAttribute("aria-label", "Languages: " + sorted.slice(0, 4).map(([k, n]) => `${k} ${share(n)}`).join(", "));
+          line.innerHTML = sorted.map(([k, n]) => `<i style="width:${n / total * 100}%;background:${LANG[k] || "#999"}" title="${esc(k)} ${share(n)}"></i>`).join("");
+        }
       });
       const langs = {};
       for (const r of repos) if (r.language) langs[r.language] = (langs[r.language] || 0) + 1;
@@ -917,7 +983,7 @@
       statusDone();
     })
     .catch(e => {
-      $("headline").textContent = "Couldn't reach GitHub right now";
+      $("headlines").innerHTML = "<a href='#projects'><time></time><span>Couldn't reach GitHub right now</span></a>";
       statusDone();
       $("repos").innerHTML = `<p>Couldn't reach GitHub (${esc(e.message)}). <a href="https://github.com/${USER}">See my projects on GitHub</a>.</p>`;
     });
